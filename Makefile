@@ -6,13 +6,16 @@ DOCKER_PARAMETERS := \
 	-w /app \
 	-e PYTHON=python3
 
-.PHONY: init run_module .require-module
+.PHONY: init run_module reviewer-example .require-module
 
 init:
 	docker build -t "$(DOCKER_IMAGE)" "$(ROOT)"
 
 run_module: .require-module
 	docker run -i --rm $(DOCKER_PARAMETERS) "$(DOCKER_IMAGE)" $(module)
+
+reviewer-example:
+	$(MAKE) --no-print-directory run_module module="bash scripts/reviewer_example.sh"
 
 .require-module:
 ifndef module

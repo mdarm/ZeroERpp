@@ -57,6 +57,11 @@ def compare_search_trials(actual, reference_path):
     must coincide. A partial run cannot pass this complete-replication check.
     """
     expected = pd.read_csv(reference_path, keep_default_na=False, float_precision="round_trip")
+    return compare_search_rows(actual, expected)
+
+
+def compare_search_rows(actual, expected):
+    """Compare all supplied configurations, including each trial's fold evidence."""
     if len(actual) != len(expected):
         raise AssertionError("Search trial coverage: {} rows, expected {}".format(len(actual), len(expected)))
     actual, expected = [frame.sort_values(KEY).reset_index(drop=True) for frame in (actual, expected)]

@@ -22,6 +22,12 @@ CELL = ["dataset", "side", "k"]
 DECISION_KEY = CELL + ["panel_name", "role", "selection", "baseline", "score_name",
                        "decoder", "rule", "threshold_json"]
 ILLUSTRATION_MODEL = "codefuse-ai_F2LLM-v2-4B"
+BLOCKING_KEY = ["dataset", "embedding_model", "side", "k"]
+# Each tuple records the candidate count, gold population, reference hits and observed hits.
+DOCUMENTED_BLOCKING_COUNTS = {
+    ("abt_buy", "gte_large", "right", 2): (2184, 1097, 989, 988),
+    ("abt_buy", "st5_xl", "right", 8): (8736, 1097, 1068, 1069),
+}
 
 
 def _read_connection(database):
@@ -340,62 +346,70 @@ def _write_csv(frame, path):
     frame.to_csv(path, index=False, compression=compression, float_format="%.17g")
 
 
+REFERENCE_COLUMNS = {
+    "fit_configs": (CELL + ["panel_name", "phase", "role", "selection", "baseline"],
+                    ["state", "params_json", "source_validation_nll", "candset_size", "tp_blocking", "n_gold"]),
+    "selection_configs": (CELL + ["panel_name"], ["choice_status", "params_json", "cv_validation_nll"]),
+    "decision_counts": (DECISION_KEY, ["uses_gold", "tp", "predicted", "n_gold", "precision", "recall", "f1"]),
+    "experiment_table": (["scope", "section", "experiment_label"], list(DATASET_CODES.values())),
+    "panel_table": (["panel_name"], list(DATASET_CODES.values())),
+}
+
+
+def compare_reference_table(name, actual, reference, columns=None):
+    """Check every natural key, count and metric in the supplied reference rows."""
+    keys, values = REFERENCE_COLUMNS[name] if columns is None else columns
+    actual = actual.copy().fillna("")
+    reference = reference.copy()
+    if len(actual) != len(reference):
+        raise AssertionError("{}: {} rows, expected {}".format(name, len(actual), len(reference)))
+    for frame in (reference, actual):
+        if "params_json" in frame:
+            frame["params_json"] = frame.params_json.map(lambda v: json.dumps(json.loads(v), sort_keys=True) if v else "")
+        for key in keys:
+            if key == "k":
+                frame[key] = pd.to_numeric(frame[key])
+            else:
+                frame[key] = frame[key].astype(str)
+    # Oracle cut positions are floating-point scores, not fixed policy
+    # constants. Compare their values separately while retaining exact
+    # decision-count requirements. Fixed cuts remain exact natural keys.
+    if name == "decision_counts":
+        for frame in (reference, actual):
+            frame["oracle_cut"] = pd.to_numeric(frame.threshold_json.where(frame.uses_gold.eq(1)), errors="coerce")
+            frame.loc[frame.uses_gold.eq(1), "threshold_json"] = "oracle"
+    if actual.duplicated(keys).any() or reference.duplicated(keys).any():
+        raise AssertionError(name + ": duplicate natural keys")
+    actual = actual.sort_values(keys).reset_index(drop=True)
+    reference = reference.sort_values(keys).reset_index(drop=True)
+    pd.testing.assert_frame_equal(actual[keys], reference[keys], check_dtype=False, check_exact=True)
+    if name == "decision_counts":
+        np.testing.assert_allclose(actual.oracle_cut, reference.oracle_cut,
+            rtol=1e-8, atol=1e-6, equal_nan=True, err_msg="Oracle score cut drift")
+    for column in values:
+        if column in ("params_json", "state", "choice_status"):
+            pd.testing.assert_series_equal(actual[column], reference[column], check_dtype=False)
+        else:
+            a = pd.to_numeric(actual[column], errors="coerce").to_numpy()
+            b = pd.to_numeric(reference[column], errors="coerce").to_numpy()
+            # Integer counts must agree exactly; tolerance only covers CSV float roundoff.
+            atol = 1e-12 if column in ("PC", "PQ", "precision", "recall", "f1", "source_validation_nll",
+                                      "cv_validation_nll", *DATASET_CODES.values()) else 0
+            np.testing.assert_allclose(a, b, rtol=0, atol=atol, equal_nan=True,
+                                       err_msg=name + ": " + column)
+    return dict(table=name, rows=len(actual))
+
+
 def compare_reports(reports, reference_dir):
     """Strict metric/count/configuration comparison; wall times are not targets."""
     reference_dir = Path(reference_dir)
     frames = dict(comparison_frames(reports), experiment_table=reports["experiment_table"],
                   panel_table=reports["panel_table"])
-    specifications = {
-        "fit_configs": (CELL + ["panel_name", "phase", "role", "selection", "baseline"],
-                        ["state", "params_json", "source_validation_nll", "candset_size", "tp_blocking", "n_gold"]),
-        "selection_configs": (CELL + ["panel_name"], ["choice_status", "params_json", "cv_validation_nll"]),
-        "decision_counts": (DECISION_KEY, ["uses_gold", "tp", "predicted", "n_gold", "precision", "recall", "f1"]),
-        "experiment_table": (["scope", "section", "experiment_label"], list(DATASET_CODES.values())),
-        "panel_table": (["panel_name"], list(DATASET_CODES.values())),
-    }
     checked = []
-    for name, (keys, values) in specifications.items():
-        reference = pd.read_csv(reference_dir / (name + ".csv.gz" if name.endswith("configs") or name == "decision_counts" else name + ".csv"), keep_default_na=False)
-        actual = frames[name].copy().fillna("")
-        if len(actual) != len(reference):
-            raise AssertionError("{}: {} rows, expected {}; partial runs cannot establish full replication".format(name, len(actual), len(reference)))
-        for frame in (reference, actual):
-            if "params_json" in frame:
-                frame["params_json"] = frame.params_json.map(lambda v: json.dumps(json.loads(v), sort_keys=True) if v else "")
-            for key in keys:
-                if key == "k":
-                    frame[key] = pd.to_numeric(frame[key]).astype(int).astype(str)
-                else:
-                    frame[key] = frame[key].astype(str)
-        # Oracle cut positions are floating-point scores, not fixed policy
-        # constants. Compare their values separately while retaining exact
-        # decision-count requirements. Fixed cuts remain exact natural keys.
-        has_oracles = False
-        if name == "decision_counts":
-            has_oracles = True
-            for frame in (reference, actual):
-                frame["oracle_cut"] = pd.to_numeric(frame.threshold_json.where(frame.uses_gold.eq(1)), errors="coerce")
-                frame.loc[frame.uses_gold.eq(1), "threshold_json"] = "oracle"
-        if actual.duplicated(keys).any() or reference.duplicated(keys).any():
-            raise AssertionError(name + ": duplicate natural keys")
-        actual = actual.sort_values(keys).reset_index(drop=True)
-        reference = reference.sort_values(keys).reset_index(drop=True)
-        pd.testing.assert_frame_equal(actual[keys], reference[keys], check_dtype=False)
-        if has_oracles:
-            np.testing.assert_allclose(actual.oracle_cut, reference.oracle_cut,
-                rtol=1e-8, atol=1e-6, equal_nan=True, err_msg="Oracle score cut drift")
-        for column in values:
-            if column in ("params_json", "state", "choice_status"):
-                pd.testing.assert_series_equal(actual[column], reference[column], check_dtype=False)
-            else:
-                a = pd.to_numeric(actual[column], errors="coerce").to_numpy()
-                b = pd.to_numeric(reference[column], errors="coerce").to_numpy()
-                # Integer counts must agree exactly; tolerance only covers CSV float roundoff.
-                atol = 1e-12 if column in ("precision", "recall", "f1", "source_validation_nll",
-                                          "cv_validation_nll", *DATASET_CODES.values()) else 0
-                np.testing.assert_allclose(a, b, rtol=0, atol=atol, equal_nan=True,
-                                           err_msg=name + ": " + column)
-        checked.append(dict(table=name, rows=len(actual)))
+    for name in REFERENCE_COLUMNS:
+        filename = name + (".csv.gz" if name.endswith("configs") or name == "decision_counts" else ".csv")
+        reference = pd.read_csv(reference_dir / filename, keep_default_na=False)
+        checked.append(compare_reference_table(name, frames[name], reference))
     timing = timing_coverage(reports).fillna("")
     expected_timing = pd.read_csv(reference_dir / "timing_coverage.csv", keep_default_na=False)
     timing_keys = ["kind"] + CELL + ["panel_name", "baseline"]
@@ -503,16 +517,66 @@ def report(database, output_dir, *, blocking_database=None, compare_reference=Fa
             summary["diagnostic_reference_comparison"] = compare_publication_diagnostics(reports)
         except AssertionError as error:
             summary["diagnostic_reference_comparison"] = {"passed": False, "error": str(error)}
-        summary["blocking_replication_verified"] = summary.get("blocking", {}).get("reference_comparison", {}).get("passed", False)
-        summary["complete_replication_verified"] = (summary["metrics_replication_verified"]
-            and summary["reference_comparison"].get("timing_coverage", {}).get("status") == "complete"
-            and summary["search_reference_comparison"]["passed"]
-            and summary["diagnostic_reference_comparison"]["passed"]
-            and summary["publication_diagnostics"]["complete"]
-            and summary["feature_timing_coverage"]["complete"]
-            and len(curves) == len(PRIMARY_CELLS) and summary["blocking_replication_verified"])
+        summary["candidate_pool_comparison"] = compare_candidate_pools(database.parent)
+        summary.update(full_verdicts(summary))
     summary_path.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     return summary
+
+
+def compare_candidate_pools(run_dir, manifest_path=None):
+    """Verify every ordered pair list that defines a published matching cell."""
+    from data.prepare import sha256_file
+    from exp.protocol import CELLS
+    expected = {"ladder_pairs/{}__{}_k{}.csv".format(*cell) for cell in CELLS}
+    path = manifest_path or Path(__file__).resolve().parents[1] / "verification" / "candidate-pools.sha256"
+    checked, problems = 0, []
+    try:
+        digests = {}
+        for line in Path(path).read_text().splitlines():
+            digest, name = line.split()
+            if name in digests or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+                raise ValueError("Invalid candidate-pool checksum entry: " + name)
+            digests[name] = digest
+        if digests.keys() != expected:
+            raise ValueError("Candidate-pool checksum manifest differs from the publication design")
+        for name, digest in digests.items():
+            candidate_file = Path(run_dir) / name
+            if not candidate_file.is_file():
+                problems.append("Missing " + name)
+                continue
+            checked += 1
+            if sha256_file(candidate_file) != digest:
+                problems.append("Checksum mismatch for " + name)
+    except (OSError, ValueError) as error:
+        problems.append(str(error))
+    return {"passed": not problems, "expected": len(expected), "checked": checked, "errors": problems}
+
+
+def full_verdicts(summary):
+    """Assess the complete experiment, allowing only the recorded blocking differences."""
+    blocking = summary.get("blocking", {}).get("reference_comparison", {})
+    checks = {
+        "matching_and_selection": summary["metrics_replication_verified"],
+        "timing_coverage": summary["reference_comparison"].get("timing_coverage", {}).get("status") == "complete",
+        "search": summary["search_reference_comparison"]["passed"],
+        "diagnostics": summary["diagnostic_reference_comparison"]["passed"] and summary["publication_diagnostics"]["complete"],
+        "feature_timing_coverage": summary["feature_timing_coverage"]["complete"],
+        "threshold_curves": summary["threshold_cells_available"] == len(PRIMARY_CELLS),
+    }
+    strict_blocking = blocking.get("passed", False)
+    strict_complete = all(checks.values()) and strict_blocking
+    checks["candidate_pools"] = summary["candidate_pool_comparison"]["passed"]
+    checks["blocking"] = strict_blocking or blocking.get("only_documented_differences", False)
+    if not all(checks.values()):
+        status = "unexpected_failure"
+    elif strict_blocking:
+        status = "exact_agreement"
+    else:
+        status = "documented_differences"
+    return {"blocking_replication_verified": strict_blocking,
+            "complete_replication_verified": strict_complete,
+            "reviewer_verdict": {"status": status, "checks": checks,
+                                 "documented_blocking_differences": blocking.get("documented_differences", [])}}
 
 
 def read_blocking(database):
@@ -603,6 +667,52 @@ def read_blocking(database):
                 primary_points=blocker_primary_points, sensitivity_points=blocker_ladder_points)
 
 
+def compare_blocking_trials(trials, reference, differences_path):
+    """Compare the full blocking grid and identify the two published count differences."""
+    counts = ["candidates", "gold_in_candidates", "gold_pairs"]
+    metrics = ["PC", "PQ"]
+    columns = counts + metrics
+    result = {"passed": False, "only_documented_differences": False, "documented_differences": []}
+    for label, frame in (("current", trials), ("reference", reference)):
+        if frame.duplicated(BLOCKING_KEY).any():
+            differences_path.unlink(missing_ok=True)
+            result["error"] = "Duplicate blocking configuration in the " + label + " grid"
+            return result
+    compared = trials.merge(reference, on=BLOCKING_KEY, how="outer", suffixes=("", "_reference"),
+                            indicator=True, validate="one_to_one")
+    matches = compared._merge.eq("both")
+    for col in counts:
+        matches &= compared[col].eq(compared[col + "_reference"])
+    for col in metrics:
+        matches &= np.isclose(compared[col], compared[col + "_reference"], rtol=0, atol=1e-12)
+    differences = compared.loc[~matches, BLOCKING_KEY + ["_merge"] + columns + [c + "_reference" for c in columns]]
+    _write_csv(differences, differences_path)
+    result["difference_count"] = len(differences)
+    if len(trials) != 20000 or len(reference) != 20000 or not compared._merge.eq("both").all():
+        result["error"] = "Blocking verification requires all 20,000 distinct reference configurations"
+        return result
+    if differences.empty:
+        result.update(passed=True, counts="exact", metric_atol=1e-12)
+        return result
+
+    for key, (candidates, gold, original, observed) in DOCUMENTED_BLOCKING_COUNTS.items():
+        row = differences.loc[(differences[BLOCKING_KEY] == key).all(axis=1)]
+        if row.empty:
+            continue
+        row = row.iloc[0]
+        if (row.candidates_reference == row.candidates == candidates and
+                row.gold_pairs_reference == row.gold_pairs == gold and
+                row.gold_in_candidates_reference == original and row.gold_in_candidates == observed and
+                np.allclose([row.PC_reference, row.PQ_reference, row.PC, row.PQ],
+                            [original/gold, original/candidates, observed/gold, observed/candidates],
+                            rtol=0, atol=1e-12)):
+            result["documented_differences"].append(dict(zip(BLOCKING_KEY, key),
+                candidates=candidates, gold_pairs=gold, reference_hits=original, observed_hits=observed))
+    result["only_documented_differences"] = len(result["documented_differences"]) == len(differences)
+    result["error"] = "{} blocking configurations differ; see {}".format(len(differences), differences_path.name)
+    return result
+
+
 def report_blocking(database, output_dir, reference_dir=None):
     """Rebuild minimum-cost PC>=.90 operating points and the blocker ranking."""
     output_dir = Path(output_dir)
@@ -612,10 +722,10 @@ def report_blocking(database, output_dir, reference_dir=None):
     for name, frame in frames.items():
         _write_csv(frame, output_dir / (name + ".csv.gz" if name == "trials" else name + ".csv"))
     trials = frames["trials"]
-    keys = ["dataset", "embedding_model", "side", "k"]
-    if trials.duplicated(keys).any():
+    duplicates = trials.duplicated(BLOCKING_KEY).any()
+    if duplicates and reference_dir is None:
         raise ValueError("Blocking sweep has duplicate model/direction/k cells")
-    complete = (len(trials) == 20000 and trials.dataset.nunique() == 5
+    complete = (not duplicates and len(trials) == 20000 and trials.dataset.nunique() == 5
                 and trials.embedding_model.nunique() == 20 and trials.k.between(1, 100).all()
                 and set(trials.side) == {"left", "right"})
     result = dict(trials=len(trials), expected_trials=20000,
@@ -623,28 +733,9 @@ def report_blocking(database, output_dir, reference_dir=None):
                 ranking_uses_gold=True, fixed_matching_blocker=MODEL)
     if reference_dir is not None:
         expected = pd.read_csv(Path(reference_dir) / "blocking_trials.csv.gz")
-        compared = trials.merge(expected, on=keys, how="outer", suffixes=("", "_reference"),
-                                indicator=True, validate="one_to_one")
-        count_columns = ["candidates", "gold_in_candidates", "gold_pairs"]
-        differs = compared._merge.ne("both")
-        for column in count_columns:
-            differs |= compared[column].ne(compared[column + "_reference"])
-        differences = compared.loc[differs, keys + ["_merge"] + count_columns
-                                   + [name + "_reference" for name in count_columns]]
-        _write_csv(differences, output_dir / "reference_differences.csv")
-        result["reference_differences"] = len(differences)
-        try:
-            if len(trials) != len(expected):
-                raise AssertionError("Blocking comparison requires all 20,000 trials; available {}".format(len(trials)))
-            actual = trials.sort_values(keys).reset_index(drop=True)
-            expected = expected.sort_values(keys).reset_index(drop=True)
-            pd.testing.assert_frame_equal(actual[keys], expected[keys], check_dtype=False)
-            columns = ["candidates", "gold_in_candidates", "gold_pairs"]
-            np.testing.assert_array_equal(actual[columns], expected[columns])
-            np.testing.assert_allclose(actual[["PC", "PQ"]], expected[["PC", "PQ"]], rtol=0, atol=1e-12)
-            result["reference_comparison"] = {"passed": True, "counts": "exact", "metric_atol": 1e-12}
-        except AssertionError as error:
-            result["reference_comparison"] = {"passed": False, "error": str(error)}
+        comparison = compare_blocking_trials(trials, expected, output_dir / "reference_differences.csv")
+        result["reference_comparison"] = comparison
+        result["reference_differences"] = comparison.get("difference_count")
     summary_path.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     return result
 

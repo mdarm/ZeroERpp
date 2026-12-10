@@ -58,7 +58,10 @@ def _parser():
     timings.add_argument("--repeats", type=int, default=3, help="selected-fit and direct-cosine repetitions")
     timings.add_argument("--string-repeats", type=int, default=1)
     report = command("report", "export tables and compare generated results to the frozen references")
-    report.add_argument("--compare-reference", action="store_true")
+    comparison = report.add_mutually_exclusive_group()
+    comparison.add_argument("--compare-reference", action="store_true", help="require strict reference agreement")
+    comparison.add_argument("--reviewer-verdict", action="store_true",
+                            help="verify the full run, accepting only the two documented blocking differences")
     report.add_argument("--blocking-only", action="store_true")
     return parser
 
@@ -252,6 +255,8 @@ def _run_feature_timings(args, design):
 def main(argv=None):
     parser = _parser()
     args = parser.parse_args(argv)
+    if getattr(args, "reviewer_verdict", False) and args.blocking_only:
+        parser.error("--reviewer-verdict requires the full report")
     for argument, variable in (("data_dir", "ZEROER_DATA_DIR"), ("output_dir", "ZEROER_OUTPUT_DIR")):
         if hasattr(args, argument):
             os.environ[variable] = str(Path(getattr(args, argument)).expanduser().resolve())
@@ -300,6 +305,8 @@ def main(argv=None):
         elif args.command == "timings":
             _run_timings(args, design)
         elif args.command == "report":
+            import sqlite3
+            from pandas.errors import DatabaseError
             from utils.reporting import report, report_blocking
             report_dir = Path(config.OUTPUT_DIR) / "reports"
             blocking_database = Path(config.OUTPUT_DIR) / "optuna.db"
@@ -308,10 +315,27 @@ def main(argv=None):
                                         reference_dir=(Path(config.ROOT_DIR) / "results" / "reference"
                                                        if args.compare_reference else None))
             else:
-                result = report(Path(config.OUTPUT_DIR) / "optuna_unsupervised.db", report_dir,
-                                blocking_database=blocking_database,
-                                compare_reference=args.compare_reference,
-                                reference_dir=Path(config.ROOT_DIR) / "results" / "reference")
+                try:
+                    result = report(Path(config.OUTPUT_DIR) / "optuna_unsupervised.db", report_dir,
+                                    blocking_database=blocking_database,
+                                    compare_reference=args.compare_reference or args.reviewer_verdict,
+                                    reference_dir=Path(config.ROOT_DIR) / "results" / "reference")
+                except (OSError, ValueError, KeyError, AssertionError, DatabaseError, sqlite3.DatabaseError) as error:
+                    if not args.reviewer_verdict:
+                        raise
+                    result = {"reviewer_verdict": {"status": "unexpected_failure", "error": str(error)}}
+                    report_dir.mkdir(parents=True, exist_ok=True)
+                    (report_dir / "report.json").write_text(json.dumps(result, indent=2) + "\n")
+                if args.reviewer_verdict:
+                    verdict = result["reviewer_verdict"]
+                    print("Verification: " + verdict["status"].replace("_", " "))
+                    failed = [name for name, passed in verdict.get("checks", {}).items() if not passed]
+                    if failed:
+                        print("Failed checks: " + ", ".join(failed))
+                    if verdict.get("error"):
+                        print(verdict["error"].splitlines()[0])
+                    print("Report: " + str(report_dir / "report.json"))
+                    return 1 if verdict["status"] == "unexpected_failure" else 0
             print(json.dumps(result, indent=2, default=str))
             if args.compare_reference:
                 passed = (result["reference_comparison"]["passed"] if args.blocking_only

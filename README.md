@@ -30,9 +30,9 @@ make run_module module="python main_zeroer.py download"
 make run_module module="bash scripts/reproduce.sh"
 ```
 
-On the ThinkPad, downloading 975 inputs (67.95 GB) took 91 minutes. The offline
-run took 11 hours 18 minutes. Peak sampled disk use was 71.69 GB for inputs and
-outputs, plus 1.14 GB for the Docker image. Results go to `results/runs/`.
+The 975 inputs (67.95 GB) include precomputed embeddings. On the ThinkPad, the
+offline run took 11 hours 18 minutes. Peak sampled disk use was 71.69 GB for
+inputs and outputs, plus 1.14 GB for the Docker image. Results go to `results/runs/`.
 
 ## Verification
 
@@ -56,7 +56,8 @@ make run_module module="python main_zeroer.py match --workers 4 --output-dir res
 
 ## Regenerate embeddings (optional)
 
-Use a separate GPU environment.
+Use a separate GPU environment. In our experiments, generating embeddings with
+decoder models required the NVIDIA RTX PRO 6000 Blackwell GPU.
 
 ```bash
 python -m pip install -r requirements.txt -r requirements-encoding.txt
@@ -68,9 +69,17 @@ Unpinned historical checkpoints can yield different vectors. [Encoding recipes](
 
 ## Infrastructure
 
-The original experiments used AWS EC2 `g5.4xlarge` (16 vCPUs, 64 GB RAM, NVIDIA
-A10G 24 GB) and `r6i.8xlarge` (32 vCPUs, 256 GB RAM), both on Ubuntu 20.04.6 LTS.
-Embedding creation used a KVM VM with an AMD EPYC 9B45 (48 vCPUs), 181 GB RAM
-and an NVIDIA RTX PRO 6000 Blackwell with 96 GB VRAM. All subsequent stages
-also ran on a Lenovo ThinkPad T16 Gen 3 with an Intel Core Ultra 5 135U
-(12 cores, 14 threads), 32 GB RAM and Ubuntu 22.04.5 LTS.
+- AWS EC2 `g5.4xlarge` (original experiments) — 16 vCPUs, 64 GB RAM,
+  NVIDIA A10G GPU with 24 GB VRAM, Ubuntu 20.04.6 LTS.
+- AWS EC2 `r6i.8xlarge` (original experiments) — 32 vCPUs, 256 GB RAM,
+  Ubuntu 20.04.6 LTS.
+- KVM virtual machine (embedding creation) — AMD EPYC 9B45 (48 vCPUs),
+  181 GB RAM, NVIDIA RTX PRO 6000 Blackwell GPU with 96 GB VRAM.
+- Lenovo ThinkPad T16 Gen 3 (all stages after embedding creation) — Intel Core
+  Ultra 5 135U (12 cores, 14 threads), 32 GB RAM, Ubuntu 22.04.5 LTS.
+
+
+# TO-DO
+[] Add a table with results at the start of current file
+[] Complete publication draft & discuss with George next steps
+[] Enrich publication with more experiments? (especially idea of retraining encoder + graph-matching algorithms)

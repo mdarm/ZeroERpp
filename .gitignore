@@ -5,9 +5,11 @@ __pycache__/
 /data/benchmarks/
 /downloads/
 
-# Local tests, original notebooks, and supporting records
+# Local tests and supporting records
 /tests/
-/scripts/encoding/source/
+/scripts/encoding/source/*
+!/scripts/encoding/source/gpu-heavy-final.ipynb
+!/scripts/encoding/source/small-llm-encoding.ipynb
 /scripts/primary.sh
 /scripts/sensitivity.sh
 /data/search-reference-provenance.json

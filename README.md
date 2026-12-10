@@ -54,10 +54,29 @@ make run_module module="python main_zeroer.py prepare --output-dir results/rerun
 make run_module module="python main_zeroer.py match --workers 4 --output-dir results/rerun"
 ```
 
+## Download precomputed embeddings
+
+After `make init`, this example downloads the KaLM record and attribute embeddings
+for Fodors–Zagats (10 NumPy files, 66.36 MB) into `data/benchmarks/embeddings/`.
+
+```bash
+model=tencent_KaLM-Embedding-Gemma3-12B-2511
+for kind in records attributes; do
+    make run_module module="python main_zeroer.py download --datasets fodors_zagats --models $model --kind $kind"
+done
+```
+
+Remove both the dataset and model filters to download embeddings for all five
+datasets and all twenty encoders.
+
 ## Regenerate embeddings (optional)
 
-Use a separate GPU environment. In our experiments, generating embeddings with
-decoder models required the NVIDIA RTX PRO 6000 Blackwell GPU.
+The original notebooks use Kaggle input paths. The decoder models required the
+NVIDIA RTX PRO 6000 Blackwell GPU in our experiments.
+See the [encoder notebook](scripts/encoding/source/small-llm-encoding.ipynb)
+and the [decoder notebook](scripts/encoding/source/gpu-heavy-final.ipynb).
+
+To run the same recipes from the command line, use a separate GPU environment.
 
 ```bash
 python -m pip install -r requirements.txt -r requirements-encoding.txt
@@ -78,8 +97,8 @@ Unpinned historical checkpoints can yield different vectors. [Encoding recipes](
 - Lenovo ThinkPad T16 Gen 3 (all stages after embedding creation) — Intel Core
   Ultra 5 135U (12 cores, 14 threads), 32 GB RAM, Ubuntu 22.04.5 LTS.
 
+## To-do
 
-# TO-DO
-[] Add a table with results at the start of current file
-[] Complete publication draft & discuss with George next steps
-[] Enrich publication with more experiments? (especially idea of retraining encoder + graph-matching algorithms)
+- [ ] Add a results table at the start of this README.
+- [ ] Complete the publication draft and discuss next steps with George.
+- [ ] Decide whether to extend the paper with experiments on encoder retraining and graph matching.

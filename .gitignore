@@ -1,6 +1,27 @@
 __pycache__/
 *.py[cod]
 .venv/
+/AGENTS.md
 /data/benchmarks/
-/results/
 /downloads/
+
+# Local tests, original notebooks, and supporting records
+/tests/
+/scripts/encoding/source/
+/scripts/primary.sh
+/scripts/sensitivity.sh
+/data/search-reference-provenance.json
+/verification/*
+!/verification/candidate-pools.sha256
+
+# Generated outputs, except for the reference tables used at runtime
+/results/*
+!/results/reference/
+/results/reference/*
+!/results/reference/blocking_trials.csv.gz
+!/results/reference/decision_counts.csv.gz
+!/results/reference/experiment_table.csv
+!/results/reference/fit_configs.csv.gz
+!/results/reference/panel_table.csv
+!/results/reference/selection_configs.csv.gz
+!/results/reference/timing_coverage.csv

@@ -7,7 +7,6 @@ in the backend's output dtype (float32 for the heavy adapter). No fitting or
 labels are involved. The CLI assembles these operations;
 model computation does not acquire tables or manage experiment outputs.
 
-Original code cells and hardware metadata are in scripts/encoding/source/.
 Historical checkpoints and package versions were not pinned: these recipes
 cannot guarantee bitwise regeneration of the released publication vectors.
 """

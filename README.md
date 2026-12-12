@@ -1,38 +1,62 @@
 # ZeroER++
 
-We tested how blocking, scoring and assignment affect entity matching across
-five datasets and twenty encoders. On DBLP–Scholar, one-to-one assignment
-reduced F1 from 0.87695 to 0.60524 with the same F2LLM scores and posterior cutoff of 0.5.
-[Matching decisions](results/reference/decision_counts.csv.gz)
+Experiments - built on ZeroER - using embeddings from LLMs to match
+records that describe the same entity across catalogs. [Original ZeroER paper](https://doi.org/10.1145/3318464.3389743)
 
-Within each feature panel, held-out negative log-likelihood selected the mixture
-hyperparameters without labels. Development labels selected the blocking settings
-and ranked the matching rules. [Blocking sweep](results/reference/blocking_trials.csv.gz)
-F2LLM-v2-4B led E5-large-v2 by 0.000079 mean F1 on these five datasets.
-The full run writes the ranking to `results/runs/reports/primary_fixed_summary.csv`.
+pyJedAI builds the [weighted graph](models/matcher.py) from ZeroER probabilities
+of at least 0.5. The [threshold and greedy rules](utils/decisions.py) use the
+full candidate scores independently.
 
-## Run one experiment
+## Download data
 
-Run from the repository root with Docker and Make.
+From the repository root, build the Docker image with Make.
 
 ```bash
 make init
+```
+
+For matching outside Docker, install [requirements.txt](requirements.txt) first,
+then run `python -m pip install --no-deps pyjedai==0.3.6`. This keeps the paper’s
+NumPy and pandas versions while installing only the dependencies used for matching.
+
+The [single experiment](#run-one-experiment) downloads its own 58 MB of inputs.
+For the full run, download all 975 inputs (67.95 GB), including precomputed embeddings.
+
+```bash
+make run_module module="python main_zeroer.py download"
+```
+
+This example downloads just the KaLM record and attribute embeddings for Fodors–Zagats
+(10 NumPy files, 66.36 MB) into `data/benchmarks/embeddings/`.
+
+```bash
+model=tencent_KaLM-Embedding-Gemma3-12B-2511
+for kind in records attributes; do
+    make run_module module="python main_zeroer.py download --datasets fodors_zagats --models $model --kind $kind"
+done
+```
+
+Remove both the dataset and model filters to download embeddings for all five
+datasets and all twenty encoders.
+
+## Run one experiment
+
+```bash
 make reviewer-example
 ```
 
-Fodors–Zagats requires 58 MB. The check covers 200 blocking and 95 matching
+The Fodors–Zagats check covers 200 blocking and 95 matching
 results. Expect 103 correct links in 105 predictions, 112 gold links and F1 0.94931.
 
 ## Run all experiments
 
 ```bash
-make run_module module="python main_zeroer.py download"
 make run_module module="bash scripts/reproduce.sh"
 ```
 
-The 975 inputs (67.95 GB) include precomputed embeddings. On the ThinkPad, the
-offline run took 11 hours 18 minutes. Peak sampled disk use was 71.69 GB for
-inputs and outputs, plus 1.14 GB for the Docker image. Results go to `results/runs/`.
+On the ThinkPad, the original offline run took 11 hours 18 minutes. Peak sampled
+disk use was 71.69 GB for inputs and outputs. Allow another 1.53 GB for the
+current Docker image. Results go to `results/runs/`.
 
 ## Verification
 
@@ -53,21 +77,6 @@ the winner. Use a fresh directory to rerun or the same directory to resume.
 make run_module module="python main_zeroer.py prepare --output-dir results/rerun"
 make run_module module="python main_zeroer.py match --workers 4 --output-dir results/rerun"
 ```
-
-## Download precomputed embeddings
-
-After `make init`, this example downloads the KaLM record and attribute embeddings
-for Fodors–Zagats (10 NumPy files, 66.36 MB) into `data/benchmarks/embeddings/`.
-
-```bash
-model=tencent_KaLM-Embedding-Gemma3-12B-2511
-for kind in records attributes; do
-    make run_module module="python main_zeroer.py download --datasets fodors_zagats --models $model --kind $kind"
-done
-```
-
-Remove both the dataset and model filters to download embeddings for all five
-datasets and all twenty encoders.
 
 ## Regenerate embeddings (optional)
 
@@ -99,6 +108,31 @@ Unpinned historical checkpoints can yield different vectors. [Encoding recipes](
 
 ## To-do
 
-- [ ] Add a results table at the start of this README.
-- [ ] Complete the publication draft and discuss next steps with George.
-- [ ] Decide whether to extend the paper with experiments on encoder retraining and graph matching.
+### Publication
+
+- [ ] Finish the draft and agree on the paper’s scope with George.
+- [ ] Add a results table at the top of this README.
+- [ ] Check the paper’s links against the release. Test that both verification
+  modes reject candidate checksum mismatches.
+
+### Core experiments in priority order
+
+- [ ] Set aside independent organization and music catalogs before development.
+- [ ] Compare one versus five frozen Harrier candidates with the same ZeroER++ fit.
+  Count links gained and lost when a lexical match or Harrier’s sixth choice
+  replaces the fifth.
+- [ ] Mask a field on both sides before retrieval. Train Harrier’s adapters and
+  NN-ZeroER to predict it, together and separately. Include a frozen baseline.
+- [ ] Test transfer against local ZeroER++ on the reserved catalogs before and
+  after giving both the same budget for unlabeled adaptation. Report F1 and cost.
+  Compare partner choices at fixed link counts per query.
+
+### Follow-up experiments
+
+- [ ] If queries compete for partners, train with and without gradients through assignment.
+- [ ] Test Qwen3-Embedding-4B cosine on the same candidates. Compare blockers at
+  equal cost if retrieval limits recall.
+- [ ] If inference is costly, test whether a neural ODE finds the same links faster.
+- [ ] Test quantized Qwen4-35B on ambiguous matches. Compare judging each pair
+  separately with choosing A, B or neither.
+- [ ] Revisit Astra and Theta edits only if Harrier consistently misranks partners.

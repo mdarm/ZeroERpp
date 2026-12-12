@@ -1,4 +1,4 @@
-"""Fit a ZeroER mixture on prepared candidate features without a host framework.
+"""Fit a ZeroER mixture and build its weighted match graph with pyJedAI.
 
 The original last E-step probabilities remain in ``posteriors`` and the match
 graph. Use ``model.score_components`` for non-mutating final-parameter scores.
@@ -6,15 +6,42 @@ Feature transformation and post-fit decision policy belong to the experiment.
 """
 from __future__ import annotations
 
+from collections import defaultdict
 import time
 
 import numpy as np
 import pandas as pd
 from networkx import Graph
+from pyjedai.matching import EntityMatching
 
 from models.zeroer import ZeroerModel, initial_labels
 
 __all__ = ["ZeroERMatcher"]
+
+
+class _PosteriorMatching(EntityMatching):
+    """Supply precomputed ZeroER probabilities to pyJedAI's graph builder."""
+
+    def __init__(self, pairs, posteriors):
+        # pyJedAI uses a strict cutoff. Apply ZeroER's inclusive cutoff once,
+        # before grouping pairs, and keep the original probabilities as weights.
+        super().__init__(tokenizer=None, similarity_threshold=None)
+        self.metric = "ZeroER posterior"
+        self._weights = {(int(left), int(right)): float(p)
+                         for (left, right), p in zip(pairs, posteriors, strict=True)
+                         if p >= 0.5}
+
+    def _similarity(self, entity_id1, entity_id2):
+        return self._weights[entity_id1, entity_id2]
+
+    def graph(self) -> Graph:
+        if not self._weights:
+            return Graph()  # EntityMatching.predict rejects empty blocks.
+        blocks = defaultdict(set)
+        for left, right in self._weights:
+            blocks[left].add(right)
+        # Only _similarity would need the original tables to score a pair.
+        return self.predict(blocks, data=None, tqdm_disable=True)
 
 
 class ZeroERMatcher:
@@ -114,10 +141,7 @@ class ZeroERMatcher:
         self.candidate_pairs = candidate_pairs
         self.posteriors = P_M
 
-        self.pairs = Graph()
-        for (id1, id2), p in zip(candidate_pairs, P_M):
-            if p >= 0.5:
-                self.pairs.add_edge(int(id1), int(id2), weight=float(p))
+        self.pairs = _PosteriorMatching(candidate_pairs, P_M).graph()
         self.execution_time = time.time() - em_t0
         return self.pairs
 

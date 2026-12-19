@@ -1,20 +1,72 @@
+# Local development and credentials
 __pycache__/
 *.py[cod]
 .venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.coverage
+.env
+.env.*
+!.env.example
+.kaggle/
+kaggle.json
+/.idea/
+/.vscode/
 /AGENTS.md
-/data/benchmarks/
-/downloads/
-
-# Local tests and supporting records
+/configs/
+/test/
 /tests/
+/build/
+
+# Downloaded inputs and generated experiment files
+/data/benchmarks/
+/data/generalisation-inputs/
+/downloads/
+/embeddings/
+/evidence/
+/run-status.json
+*.download
+*.kaggle-partial
+*.npy
+*.npz
+*.safetensors
+*.parquet
+*.sqlite*
+*.log
+*.zip
+
+# Keep the encoding notebooks. The original Kaggle fit setup stays local.
+/scripts/generalisation-fit.ipynb
+/scripts/generalisation_inputs.py
+/scripts/kaggle-inputs.json
 /scripts/encoding/source/*
 !/scripts/encoding/source/gpu-heavy-final.ipynb
 !/scripts/encoding/source/small-llm-encoding.ipynb
+!/scripts/encoding/source/record-timings.ipynb
+!/scripts/encoding/source/generalisation.ipynb
 /scripts/primary.sh
 /scripts/sensitivity.sh
 /data/search-reference-provenance.json
+
+# Verification inputs and replay instructions
 /verification/*
 !/verification/candidate-pools.sha256
+!/verification/generalisation.md
+!/verification/record-timings/
+/verification/record-timings/*
+!/verification/record-timings/README.md
+!/verification/record-timings/evidence/
+/verification/record-timings/evidence/*
+!/verification/record-timings/evidence/Octen_Octen-Embedding-8B.json
+!/verification/record-timings/evidence/Qwen_Qwen3-Embedding-4B.json
+!/verification/record-timings/evidence/Qwen_Qwen3-Embedding-8B.json
+!/verification/record-timings/evidence/codefuse-ai_F2LLM-v2-14B.json
+!/verification/record-timings/evidence/codefuse-ai_F2LLM-v2-4B.json
+!/verification/record-timings/evidence/codefuse-ai_F2LLM-v2-8B.json
+!/verification/record-timings/evidence/microsoft_harrier-oss-v1-0.6b.json
+!/verification/record-timings/evidence/microsoft_harrier-oss-v1-27b.json
+!/verification/record-timings/evidence/nvidia_llama-embed-nemotron-8b.json
+!/verification/record-timings/evidence/tencent_KaLM-Embedding-Gemma3-12B-2511.json
 
 # Generated outputs, except for the reference tables used at runtime
 /results/*
@@ -24,6 +76,8 @@ __pycache__/
 !/results/reference/decision_counts.csv.gz
 !/results/reference/experiment_table.csv
 !/results/reference/fit_configs.csv.gz
+!/results/reference/generalisation.csv
+!/results/reference/generalisation_docker.csv
 !/results/reference/panel_table.csv
 !/results/reference/selection_configs.csv.gz
 !/results/reference/timing_coverage.csv

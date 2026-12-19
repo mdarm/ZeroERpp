@@ -1,71 +1,61 @@
 # ZeroER++
 
-Experiments - built on ZeroER - using embeddings from LLMs to match
-records that describe the same entity across catalogs. [Original ZeroER paper](https://doi.org/10.1145/3318464.3389743)
+ZeroER++ uses record and field embeddings with [ZeroER](https://doi.org/10.1145/3318464.3389743)
+to match records across catalogs.
 
-pyJedAI builds the [weighted graph](models/matcher.py) from ZeroER probabilities
-of at least 0.5. The [threshold and greedy rules](utils/decisions.py) use the
-full candidate scores independently.
+## Quick start
 
-## Download data
-
-From the repository root, build the Docker image with Make.
+Run from the repository root with Docker and Make. The example downloads
+58 MB and checks one Fodors–Zagats run. No GPU or Kaggle account is needed.
 
 ```bash
 make init
-```
-
-For matching outside Docker, install [requirements.txt](requirements.txt) first,
-then run `python -m pip install --no-deps pyjedai==0.3.6`. This keeps the paper’s
-NumPy and pandas versions while installing only the dependencies used for matching.
-
-The [single experiment](#run-one-experiment) downloads its own 58 MB of inputs.
-For the full run, download all 975 inputs (67.95 GB), including precomputed embeddings.
-
-```bash
-make run_module module="python main_zeroer.py download"
-```
-
-This example downloads just the KaLM record and attribute embeddings for Fodors–Zagats
-(10 NumPy files, 66.36 MB) into `data/benchmarks/embeddings/`.
-
-```bash
-model=tencent_KaLM-Embedding-Gemma3-12B-2511
-for kind in records attributes; do
-    make run_module module="python main_zeroer.py download --datasets fodors_zagats --models $model --kind $kind"
-done
-```
-
-Remove both the dataset and model filters to download embeddings for all five
-datasets and all twenty encoders.
-
-## Run one experiment
-
-```bash
 make reviewer-example
 ```
 
-The Fodors–Zagats check covers 200 blocking and 95 matching
-results. Expect 103 correct links in 105 predictions, 112 gold links and F1 0.94931.
+Expect 200 blocking settings, 10 tuning trials and 95 matching rows.
+The example returns 103 correct links in 105 predictions, 112 gold links
+and F1 0.94931. Each run gets a new directory under `results/reviewer-example/`.
 
-## Run all experiments
+## Replicate the experiments
+
+After `make init`, choose a run. Only embedding generation needs a GPU.
+
+| Experiment | Command | Inputs and output |
+| --- | --- | --- |
+| Original five pairs, all 20 encoders | `make download` then `make reproduce` | 975 public files, 67.95 GB. See `results/runs/reports/report.json`. |
+| Four fixed matchers on both cohorts | `make generalisation` | [Public embeddings](https://www.kaggle.com/datasets/michaildarm/zeroerpp-generalisation-embeddings/versions/1) and original inputs, about 30 GB. See `results/runs/generalisation/verification.json`. |
+| Supplementary record timings | `make record-timings` | Recompute medians from the [timing evidence](verification/record-timings/). No downloads. |
+
+The [generalisation script](scripts/generalisation.sh) downloads missing
+inputs and verifies 90 decisions across ten catalog pairs. To save a second
+run in a fresh directory, use the same Docker image.
 
 ```bash
-make run_module module="bash scripts/reproduce.sh"
+make run_module module="bash scripts/generalisation.sh --output-dir results/runs/repeat"
 ```
 
-On the ThinkPad, the original offline run took 11 hours 18 minutes. Peak sampled
-disk use was 71.69 GB for inputs and outputs. Allow another 1.53 GB for the
-current Docker image. Results go to `results/runs/`.
+See the [generalisation guide](verification/generalisation.md) for disk
+requirements and candidate checks.
 
-## Verification
+For a smaller original download, filter by dataset, model and vector type.
 
-The report distinguishes exact agreement, documented differences and unexpected failure.
-The clean run matched 5,940 tuning trials, 67,158 matching results and all
-22 candidate pools. Two of 20,000 blocking settings differed by one true link
-each on ABT–Buy. Each full run writes its verdict to `results/runs/reports/report.json`.
+```bash
+model=tencent_KaLM-Embedding-Gemma3-12B-2511
+make run_module module="python main_zeroer.py download --datasets fodors_zagats --models $model --kind records"
+```
 
-For strict agreement, run `make run_module module="bash scripts/report.sh"`.
+## Verify the original run
+
+On the ThinkPad the original offline run took 11 hours 18 minutes. Peak disk
+use was 71.69 GB for inputs and outputs, plus 1.53 GB for the Docker image.
+
+`make reproduce` distinguishes exact agreement, documented differences and
+unexpected failures. The clean run matched 5,940 tuning trials, 67,158 matching
+results and all 22 candidate pools. Two of 20,000 blocking settings differed
+by one true link each on ABT–Buy. For strict agreement, run
+`make run_module module="bash scripts/report.sh"`. Both modes check the
+[ordered candidate files](verification/candidate-pools.sha256).
 
 ## Rerun the Optuna studies
 
@@ -85,7 +75,9 @@ NVIDIA RTX PRO 6000 Blackwell GPU in our experiments.
 See the [encoder notebook](scripts/encoding/source/small-llm-encoding.ipynb)
 and the [decoder notebook](scripts/encoding/source/gpu-heavy-final.ipynb).
 
-To run the same recipes from the command line, use a separate GPU environment.
+To run the recipes outside Docker, use a separate GPU environment. For CPU
+matching, install only [requirements.txt](requirements.txt) and then
+`python -m pip install --no-deps pyjedai==0.3.6`.
 
 ```bash
 python -m pip install -r requirements.txt -r requirements-encoding.txt
@@ -103,36 +95,56 @@ Unpinned historical checkpoints can yield different vectors. [Encoding recipes](
   Ubuntu 20.04.6 LTS.
 - KVM virtual machine (embedding creation) — AMD EPYC 9B45 (48 vCPUs),
   181 GB RAM, NVIDIA RTX PRO 6000 Blackwell GPU with 96 GB VRAM.
-- Lenovo ThinkPad T16 Gen 3 (all stages after embedding creation) — Intel Core
+- Lenovo ThinkPad T16 Gen 3 (original CPU replay) — Intel Core
   Ultra 5 135U (12 cores, 14 threads), 32 GB RAM, Ubuntu 22.04.5 LTS.
 
 ## To-do
 
-### Publication
+### Public generalisation release
 
-- [ ] Finish the draft and agree on the paper’s scope with George.
-- [ ] Add a results table at the top of this README.
-- [ ] Check the paper’s links against the release. Test that both verification
-  modes reject candidate checksum mismatches.
+- [x] Publish all 258 embedding arrays, five encoder logs and the [manifest](data/generalisation-manifest.json)
+  in one [public Kaggle dataset](https://www.kaggle.com/datasets/michaildarm/zeroerpp-generalisation-embeddings/versions/1).
+- [x] Download the public files and verify all 90 decisions on CPU
+  without Kaggle credentials or private notebook access.
+- [ ] Repeat `make generalisation` from a fresh clone of the GitHub release.
 
-### Core experiments in priority order
+### Replication checks
 
-- [ ] Set aside independent organization and music catalogs before development.
-- [ ] Compare one versus five frozen Harrier candidates with the same ZeroER++ fit.
-  Count links gained and lost when a lexical match or Harrier’s sixth choice
-  replaces the fifth.
-- [ ] Mask a field on both sides before retrieval. Train Harrier’s adapters and
-  NN-ZeroER to predict it, together and separately. Include a frozen baseline.
-- [ ] Test transfer against local ZeroER++ on the reserved catalogs before and
-  after giving both the same budget for unlabeled adaptation. Report F1 and cost.
-  Compare partner choices at fixed link counts per query.
+- [x] Measure ten decoders on both sides of the five original pairs with
+  three calls per table. [Timing notebook](scripts/encoding/source/record-timings.ipynb)
+- [x] Compare all 100 regenerated arrays with the original vectors.
+  [Timing and retrieval checks](verification/record-timings/)
+- [x] Prepare the five [additional pairs](data/generalisation-inputs.json)
+  and freeze the [four matching rules](exp/generalisation.py).
+- [x] Run the [encoders](scripts/encoding/source/generalisation.ipynb) and
+  [20 new fits](exp/generalisation.py) on Kaggle. Refit the
+  original pairs at the same candidate depth.
+- [x] Restore 258 arrays from the original private Kaggle sources
+  and verify all 90 decisions. Compute pair-level and grouped averages.
+- [x] Test that both verification modes reject candidate checksum mismatches.
+
+### Transfer experiments
+
+- [ ] Reserve independent organization and music catalogs before development.
+- [ ] Hold the fit fixed and compare one versus five Harrier candidates. Count
+  links gained and lost by replacing rank five with a lexical match or rank six.
+- [ ] Mask a field on both sides before retrieval. Compare frozen Harrier,
+  adapters, NN-ZeroER and joint training on field prediction.
+- [ ] Compare transfer and local fits on the reserved catalogs before and after
+  equal unlabeled adaptation. Measure F1, cost and partner choices at fixed link counts.
 
 ### Follow-up experiments
 
-- [ ] If queries compete for partners, train with and without gradients through assignment.
-- [ ] Test Qwen3-Embedding-4B cosine on the same candidates. Compare blockers at
-  equal cost if retrieval limits recall.
-- [ ] If inference is costly, test whether a neural ODE finds the same links faster.
-- [ ] Test quantized Qwen4-35B on ambiguous matches. Compare judging each pair
-  separately with choosing A, B or neither.
+- [ ] Test Qwen3-Embedding-4B cosine on the same candidates. If recall limits
+  performance, compare blockers at equal cost.
+- [ ] If queries compete for partners, test gradients through assignment.
+- [ ] If inference is costly, test whether a neural ODE recovers the same links faster.
+- [ ] Compare pairwise and A/B/neither judgments by quantized Qwen4-35B on ambiguous matches.
 - [ ] Revisit Astra and Theta edits only if Harrier consistently misranks partners.
+
+### Publication
+
+- [ ] Finish the draft and agree on the paper’s scope with George.
+- [ ] Archive the tagged code, both sets of embeddings, manifests, encoder logs
+  and verification evidence on Zenodo. Cite the versioned DOIs in the paper.
+- [ ] Check the paper’s links against the release.

@@ -1,0 +1,91 @@
+# Reproduce the generalisation experiments
+
+Run from the repository root with Docker and Make. The CPU replay downloads
+[ZeroER++ Generalisation Embeddings v1](https://www.kaggle.com/datasets/michaildarm/zeroerpp-generalisation-embeddings/versions/1)
+without a Kaggle account, CLI or private notebook access.
+
+```bash
+make init
+make generalisation
+```
+
+Allow about 70 GB free. The [downloader](../data/generalisation_release.py)
+checks five NumPy archives, five encoder logs and the manifest (8.50 GB)
+under `downloads/generalisation-v1/`. It restores 258 float32 arrays and
+the logs (31.89 GB) under `data/generalisation-inputs/vectors/` and verifies
+their SHA-256 checksums against the [repository manifest](../data/generalisation-manifest.json).
+The replay also checks or downloads 217 original inputs (21.45 GB).
+If a download times out, rerun `make generalisation` to reuse completed files.
+
+To restore only the new embeddings, run `make data/generalisation-inputs/vectors`
+after `make init`.
+
+See `results/runs/generalisation/verification.json` for the verdict.
+The `comparison/` subdirectory contains per-pair results in `per_dataset.csv`,
+macro averages in `comparison.csv` and convergence details in `summary.json`.
+For a second run with the same inputs, choose a fresh destination.
+
+```bash
+make run_module module="bash scripts/generalisation.sh --output-dir results/runs/repeat"
+```
+
+## Frozen protocol
+
+1. Rank the original single-encoder rules by mean F1 over the five primary
+   candidate lists. The [selection audit](../utils/generalisation_selection.py)
+   checks 960 rules against the original tables, including 300 LLR rules.
+   The four winners use greedy one-to-one assignment with LLR ≥ −5.
+2. The original fits used different settings across pairs. Freeze the most
+   frequent joint setting from the 20 selected fits, used in eight of them.
+   Use sum initialisation at 0.5, `c_bay=0`, soft EM, missing fields ignored
+   and tolerance 0.00001.
+3. Use the original KaLM-Gemma3-12B blocker for every method. Search the
+   larger catalog by exact inner product on normalised vectors, taking ten
+   neighbours per record of the smaller catalog. The choice of ten follows
+   the [embedding benchmark](https://arxiv.org/pdf/2304.12329#page=6).
+   The primary depths for FZ, DA, DS, AB and AG were 1, 1, 6, 2 and 4.
+   Refit those pairs at ten for a comparable baseline.
+4. Fit each encoder separately on each pair without retuning. Save predictions
+   before opening gold links for evaluation. The [reference counts](../results/reference/generalisation.csv)
+   include the four fitted rules, four same-encoder record cosine controls
+   and the KaLM control on each of ten pairs.
+
+The five additional pairs follow [Table 2(a)](https://arxiv.org/pdf/2304.12329#page=5).
+The [source manifest](../data/generalisation-inputs.json) pins the pyJedAI revision,
+CSV hashes and field mappings. Use original row order and shared fields only.
+Keep records with no observed shared fields. D10 shares only title and starring.
+The original cohort uses this repository’s published benchmark versions.
+
+## Verify the replay
+
+The local Docker replay returned 32 different candidate pairs out of 420,280.
+For D5, only the order changed. D6, D7 and D10 replaced 18, five and nine
+pairs respectively. D8 was identical. Recomputing cosine in float64 gave
+an absolute difference below 0.00000042 at every changed rank. The local
+search retrieved one additional true link on D10.
+
+The verifier checks the complete reference, including ordered candidate
+hashes. It also recognises
+the [documented Docker run](../results/reference/generalisation_docker.csv)
+when all 45 target decisions agree with that run and all 45 original
+decisions remain identical. It reports which run matched in `verification.json`.
+Pass `--require-kaggle` to require the Kaggle target results.
+
+## Regenerate embeddings (optional)
+
+The [CPU replay](../exp/replay_generalisation.py) runs the
+[fits](../exp/generalisation.py) directly from the public embeddings.
+To regenerate the embeddings, first prepare the source tables in a fresh directory.
+
+```bash
+python3 -m data.generalisation --download --output-dir downloads/tables
+```
+
+The [encoding notebook](../scripts/encoding/source/generalisation.ipynb)
+expects the ten catalog CSVs in a flat `zeroerpp-generalisation-inputs` mount.
+For example, copy `downloads/tables/D5/left.csv` as `D5_left.csv`. Adjust
+`mount()` and `checkpoint()` for your Kaggle inputs. Use the default selection
+on an RTX PRO 6000 for the decoders, then run `SELECT = ["e5_large_v2"]`
+on a T4 with Internet access. Check both `run-status.json` files for failures.
+Compare the reconstructed arrays with the [release manifest](../data/generalisation-manifest.json).
+New encoder logs contain fresh timings and will have different hashes.

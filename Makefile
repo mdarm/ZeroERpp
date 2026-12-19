@@ -6,7 +6,7 @@ DOCKER_PARAMETERS := \
 	-w /app \
 	-e PYTHON=python3
 
-.PHONY: init run_module reviewer-example record-timings .require-module
+.PHONY: init run_module reviewer-example record-timings generalisation .require-module
 
 init:
 	docker build -t "$(DOCKER_IMAGE)" "$(ROOT)"
@@ -24,6 +24,9 @@ data/generalisation-inputs/vectors:
 	$(MAKE) --no-print-directory run_module module="python -m data.generalisation_release download --output-dir downloads/generalisation-v1"
 	$(MAKE) --no-print-directory run_module module="python -m data.generalisation_release unpack --public \
 		--source-dir downloads/generalisation-v1 --run-dir $@"
+
+generalisation:
+	$(MAKE) --no-print-directory run_module module="bash scripts/generalisation.sh"
 
 .require-module:
 ifndef module

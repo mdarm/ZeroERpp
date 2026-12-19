@@ -1,0 +1,589 @@
+{
+  "checkpoint_files": {
+    "added_tokens.json": {
+      "bytes": 35,
+      "sha256": "50b2f405ba56a26d4913fd772089992252d7f942123cc0a034d96424221ba946"
+    },
+    "config.json": {
+      "bytes": 2127,
+      "sha256": "652d7d58cd5fed9a1509d3b2e9b984a693ac2f638009abe1f114673917f1415a"
+    },
+    "config_sentence_transformers.json": {
+      "bytes": 205,
+      "sha256": "ad5da4996ae41b1fa4054e91c4c52e95f2845da0c93a0d779e15d0a79cd63852"
+    },
+    "model-00001-of-00005.safetensors": {
+      "bytes": 4915892480,
+      "sha256": "7852bd7bbe4cd633fd592de8a3ce196ace7010438223cef591c0e8ff4b8852af"
+    },
+    "model-00002-of-00005.safetensors": {
+      "bytes": 4931293608,
+      "sha256": "f5e688ed56978fef84c0a982abf352a5f6a57feed6a7e6dcc48c748f4e2230ed"
+    },
+    "model-00003-of-00005.safetensors": {
+      "bytes": 4931293664,
+      "sha256": "8e4a1670dd88a6b2e2b9e0c0c8c8a6582be92bbb3ff5387c3a39e24b4ea9ec36"
+    },
+    "model-00004-of-00005.safetensors": {
+      "bytes": 4931293664,
+      "sha256": "0609236a4d43126d080b3ba62d24fdb32408e143758bef1535ec22e8d1cfd243"
+    },
+    "model-00005-of-00005.safetensors": {
+      "bytes": 3822364144,
+      "sha256": "aad6982bec79ec3c0dfae0f19f90369535f59666366edaf42b77b0948e21227f"
+    },
+    "model.safetensors.index.json": {
+      "bytes": 48869,
+      "sha256": "ae00b34d3e1421029b56970919aa2805e1fe3c9670aa9717727e04c073f9011e"
+    },
+    "modules.json": {
+      "bytes": 349,
+      "sha256": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf"
+    },
+    "sentence_bert_config.json": {
+      "bytes": 56,
+      "sha256": "edd097645ed1ba6452a1224df6b8d0fa648d0db7d9865e716906e20db36d3ae7"
+    },
+    "special_tokens_map.json": {
+      "bytes": 662,
+      "sha256": "2f7b0adf4fb469770bb1490e3e35df87b1dc578246c5e7e6fc76ecf33213a397"
+    },
+    "task_prompts.json": {
+      "bytes": 25224,
+      "sha256": "6484be8880429b04d235dd6b7d152021e3e675d059ec872a8d87f53371282021"
+    },
+    "tokenizer.json": {
+      "bytes": 33384568,
+      "sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795"
+    },
+    "tokenizer_config.json": {
+      "bytes": 1155387,
+      "sha256": "983c80895e7b188911f5ccfbb4f780a4e73fb3131ed2080a3e847ef8623cfdca"
+    }
+  },
+  "complete": true,
+  "cuda": "13.0",
+  "encoder": {
+    "checkpoint": "/kaggle/tmp/kalm-embedding-gemma3-12b-2511",
+    "device_map": "auto",
+    "dimension": 3840,
+    "dtype": "bfloat16",
+    "gpu_names": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "max_length": 512,
+    "padding_side": "left",
+    "pooling": "last-token",
+    "prefix": "",
+    "repository": "tencent/KaLM-Embedding-Gemma3-12B-2511",
+    "requested_revision": null,
+    "resolved_revision": null
+  },
+  "gpu": [
+    "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  ],
+  "load_seconds": 3.5461903249997704,
+  "measurements": [
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 24603612672,
+      "repeat": 1,
+      "seconds": 2.5320540989996516,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 210.50103163695215
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 24603612672,
+      "repeat": 2,
+      "seconds": 2.520579121999617,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 211.45934096969043
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 24603612672,
+      "repeat": 3,
+      "seconds": 2.5182511219991284,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 211.65482478843288
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 24436870656,
+      "repeat": 1,
+      "seconds": 1.4786650799997005,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 223.85055580001054
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 24436870656,
+      "repeat": 2,
+      "seconds": 1.4738198220002232,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 224.58647594437758
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 24436870656,
+      "repeat": 3,
+      "seconds": 1.4746105519989214,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 224.4660460019834
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 26371907072,
+      "repeat": 1,
+      "seconds": 17.30749042699972,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 151.14842969486983
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 26371907072,
+      "repeat": 2,
+      "seconds": 17.298876487999223,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 151.22369373611065
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 26371907072,
+      "repeat": 3,
+      "seconds": 17.32305045299836,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 151.01266414352617
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25730408960,
+      "repeat": 1,
+      "seconds": 15.84452069299914,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 144.7819119585989
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25730408960,
+      "repeat": 2,
+      "seconds": 15.826736835999327,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 144.94459747268255
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25730408960,
+      "repeat": 3,
+      "seconds": 15.833063185000356,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 144.88668258289076
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25640856576,
+      "repeat": 1,
+      "seconds": 14.77743290699982,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 177.0266876840865
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25640856576,
+      "repeat": 2,
+      "seconds": 14.735469197001294,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 177.5308247756619
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25640856576,
+      "repeat": 3,
+      "seconds": 14.735591546999785,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 177.52935073262302
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25619162112,
+      "repeat": 1,
+      "seconds": 344.2067703880002,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 186.69882619554755
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25619162112,
+      "repeat": 2,
+      "seconds": 344.01210728499973,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 186.80447181692003
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25619162112,
+      "repeat": 3,
+      "seconds": 343.90966173299967,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 186.86011807918243
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 26992033792,
+      "repeat": 1,
+      "seconds": 13.54740108399892,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 79.79390240957645
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 26992033792,
+      "repeat": 2,
+      "seconds": 13.552219863000573,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 79.76552999640147
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 26992033792,
+      "repeat": 3,
+      "seconds": 13.553869201999987,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 79.75582351351667
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25641593856,
+      "repeat": 1,
+      "seconds": 7.681822144000762,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 142.15377283276655
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25641593856,
+      "repeat": 2,
+      "seconds": 7.677302995998616,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 142.23744986607232
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 25641593856,
+      "repeat": 3,
+      "seconds": 7.676172056000723,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 142.25840588686995
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 32141297664,
+      "repeat": 1,
+      "seconds": 67.55143539100027,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 20.17721743602786
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 32141297664,
+      "repeat": 2,
+      "seconds": 67.56996391699977,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 20.171684591607217
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 32141297664,
+      "repeat": 3,
+      "seconds": 67.55916998999965,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 20.174907421179928
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 26207152640,
+      "repeat": 1,
+      "seconds": 29.809070998000607,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 108.22209119554174
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 26207152640,
+      "repeat": 2,
+      "seconds": 29.801674069,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 108.24895247598582
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 26207152640,
+      "repeat": 3,
+      "seconds": 29.795466420000594,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 108.27150528627085
+    }
+  ],
+  "model": "tencent_KaLM-Embedding-Gemma3-12B-2511",
+  "outputs": {
+    "embeddings/record/abt_buy/tencent_KaLM-Embedding-Gemma3-12B-2511_left.npy": {
+      "bytes": 16604288,
+      "dtype": "float32",
+      "input_sha256": "8215c954982fd6b93a3bf5a0ca2a481edd19ec1087c66b4e5cdae84a863904d1",
+      "reused": null,
+      "save_seconds": 0.0017905100012285402,
+      "sha256": "d5603d999c2dbe07c36cf950ed951a3c77050ccb1995203b790cd3c3a4156886",
+      "shape": [
+        1081,
+        3840
+      ],
+      "text_sha256": "89a391466dd2357def677b8df676e460c1ad158c62c8915f5a6f295fdbadbc38"
+    },
+    "embeddings/record/abt_buy/tencent_KaLM-Embedding-Gemma3-12B-2511_right.npy": {
+      "bytes": 16773248,
+      "dtype": "float32",
+      "input_sha256": "37d78c33f85b27e92be1d8ee1b863ba7107dfe369c6ca1dc7961c89b460dd47a",
+      "reused": null,
+      "save_seconds": 0.0016546699989703484,
+      "sha256": "5033b3e2bc05d25d709c4855eeaee42d2a0e2b5a48c8c2e59e7355b18fc679a4",
+      "shape": [
+        1092,
+        3840
+      ],
+      "text_sha256": "799dae283f7251bcb869b70c7baced85096341bca3ed62ae76f268d4628a6584"
+    },
+    "embeddings/record/amazon_googleproducts/tencent_KaLM-Embedding-Gemma3-12B-2511_left.npy": {
+      "bytes": 20935808,
+      "dtype": "float32",
+      "input_sha256": "ed9295ef44a5747e01253062a48ce43fc051dccae3706f29ad3b6bedd569f55d",
+      "reused": null,
+      "save_seconds": 0.0016729899998608744,
+      "sha256": "83dc55e85aa2b727f8647440a4b10aae3bf0c80e94d200adb1cee6186c5f644e",
+      "shape": [
+        1363,
+        3840
+      ],
+      "text_sha256": "aae9ad489b4fc1dfa953854f61635cd4bdf0d24fdae2de97a04d04cb89c7e7e7"
+    },
+    "embeddings/record/amazon_googleproducts/tencent_KaLM-Embedding-Gemma3-12B-2511_right.npy": {
+      "bytes": 49551488,
+      "dtype": "float32",
+      "input_sha256": "06d0f417761597696a09d1c8cbbb28437044b3dbb4b09a428f1f8e026d4e80c9",
+      "reused": null,
+      "save_seconds": 0.0038411790010286495,
+      "sha256": "961ca68f91c4c21b9723998f110e36a0f222a1c7c18492d1d5f31facbc69ab28",
+      "shape": [
+        3226,
+        3840
+      ],
+      "text_sha256": "13860ae428d199ba7b95127074f4e9bb7e3ff90528c882cc82f77d5fc7d63639"
+    },
+    "embeddings/record/dblp_acm/tencent_KaLM-Embedding-Gemma3-12B-2511_left.npy": {
+      "bytes": 40181888,
+      "dtype": "float32",
+      "input_sha256": "32863e8b4e7e18e5254c3e0e05cbc282af2e1e6e9d58e124605ebcbaa178ae7f",
+      "reused": null,
+      "save_seconds": 0.0036568800005625235,
+      "sha256": "7e0a1c0c55ad3a2d1b8f4ded9546f6dfc8c5a534bcbb6fe05085defde4a378e2",
+      "shape": [
+        2616,
+        3840
+      ],
+      "text_sha256": "4bbbcd186f2824570b6143f807b2505e9fb9d11c73a288af328e3a045a59c4d1"
+    },
+    "embeddings/record/dblp_acm/tencent_KaLM-Embedding-Gemma3-12B-2511_right.npy": {
+      "bytes": 35235968,
+      "dtype": "float32",
+      "input_sha256": "32055f1dfa619a4fdca33e7de729c66686a2fb3c71589921a6a3bd3af389120e",
+      "reused": null,
+      "save_seconds": 0.0028774599995813332,
+      "sha256": "d0af8c4dbcde53cfc3758a9957b6fb4b451dd1c886596bad08ccefe054602598",
+      "shape": [
+        2294,
+        3840
+      ],
+      "text_sha256": "4588bd4eb009af01ac4a66b9d80aa8644b697073426955ff316f2f6d60e08b5e"
+    },
+    "embeddings/record/dblp_scholar/tencent_KaLM-Embedding-Gemma3-12B-2511_left.npy": {
+      "bytes": 40181888,
+      "dtype": "float32",
+      "input_sha256": "373a102de2ed1915ffcb70b420054551347fcc1a5f36f207bee8c3383f0374c8",
+      "reused": null,
+      "save_seconds": 0.0030493099984596483,
+      "sha256": "defebe81a54b2157ca8a45c12d2c9fec40fe9427991bde899f7e057c5d73154c",
+      "shape": [
+        2616,
+        3840
+      ],
+      "text_sha256": "8a2abc367d157ab377861dcaf7b321afe481d607494402268153c6a2ff8c75cf"
+    },
+    "embeddings/record/dblp_scholar/tencent_KaLM-Embedding-Gemma3-12B-2511_right.npy": {
+      "bytes": 987079808,
+      "dtype": "float32",
+      "input_sha256": "f96d7df3741d5f4413c0fb47c44741f5d382e5957734a5ae7def2343b1fcfb22",
+      "reused": null,
+      "save_seconds": 0.07057811400045466,
+      "sha256": "58d2dca6b8886cb7e8c9811580c6d507c45e783442af6b52b19132f8448028c5",
+      "shape": [
+        64263,
+        3840
+      ],
+      "text_sha256": "36656021f7a93d8cac39b944681379dfe91848175c7147babd2917f7000612cc"
+    },
+    "embeddings/record/fodors_zagats/tencent_KaLM-Embedding-Gemma3-12B-2511_left.npy": {
+      "bytes": 8187008,
+      "dtype": "float32",
+      "input_sha256": "596476f1684c8cc89ed386cd13538fdad47697c93d5d16672cf0c3f38e012eec",
+      "reused": null,
+      "save_seconds": 0.0009045100014191121,
+      "sha256": "aebcea3b23a21f7797312c2f91723eae8f7373a0a6dd1ce28a73f47bd886fabc",
+      "shape": [
+        533,
+        3840
+      ],
+      "text_sha256": "e5abcd29f837c071411511d6d30dbe961cd06111ebc3e9a3bd4a12add3e51e38"
+    },
+    "embeddings/record/fodors_zagats/tencent_KaLM-Embedding-Gemma3-12B-2511_right.npy": {
+      "bytes": 5084288,
+      "dtype": "float32",
+      "input_sha256": "2fb49939643afa0559ec22f2fcf98e659023cbbbb5f45fdb4e26d54321b69d7d",
+      "reused": null,
+      "save_seconds": 0.0005314789996191394,
+      "sha256": "98463d9acb7b2445df98c5076b4c5c52dfb61dac202b2280faf3787fbbbbdf34",
+      "shape": [
+        331,
+        3840
+      ],
+      "text_sha256": "e47659e01ca370445a2edd1781c6a191a61efb667b17d5385a1ee48a33dfff99"
+    }
+  },
+  "packages": {
+    "accelerate": "1.15.0",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "python": "3.13.16"
+}

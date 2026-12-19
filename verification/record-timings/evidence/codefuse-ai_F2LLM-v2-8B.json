@@ -1,0 +1,581 @@
+{
+  "checkpoint_files": {
+    "added_tokens.json": {
+      "bytes": 707,
+      "sha256": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680"
+    },
+    "config.json": {
+      "bytes": 724,
+      "sha256": "bdaf10624c66085292cc2c732b13c42a131825b4be2cf1a3d2906fd02b1ebcae"
+    },
+    "config_sentence_transformers.json": {
+      "bytes": 224,
+      "sha256": "0d68b69297f1e04931794d6a0240334fc5fd3d6f0560b5bd904231864cd0aa7d"
+    },
+    "model-00001-of-00004.safetensors": {
+      "bytes": 4919041592,
+      "sha256": "8edba741b51293ed1cd4b468d40d7218aee4c5c8e0a93f41f1d82b5ff844e9ef"
+    },
+    "model-00002-of-00004.safetensors": {
+      "bytes": 4915959504,
+      "sha256": "920a997f1b69d859d206391353ab60ed1b3bd636afa172c0f5c4b62f336e2b09"
+    },
+    "model-00003-of-00004.safetensors": {
+      "bytes": 4915959456,
+      "sha256": "76d3535bd3374e92c4ddd45afb1336c466eb82eae3a3394c9395e5178b1e27a5"
+    },
+    "model-00004-of-00004.safetensors": {
+      "bytes": 385894056,
+      "sha256": "09a485ac37980bed24d32f5c32c2b3cd82373a17acde16ac439749e0a878b99e"
+    },
+    "model.safetensors.index.json": {
+      "bytes": 30464,
+      "sha256": "7d348e0518039be3356f5724f06b7eeb932b500747b1960f05552a936e543a63"
+    },
+    "modules.json": {
+      "bytes": 385,
+      "sha256": "73348a3d8f8ae4cc5f851dc6b98be3ea819390b814e83656d5eebbadf75fe43e"
+    },
+    "special_tokens_map.json": {
+      "bytes": 613,
+      "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+    },
+    "tokenizer.json": {
+      "bytes": 8399930,
+      "sha256": "7e295e5bb91a3d35335f92fa4294a6e4e0ab4aa586db853e14312a62135bfddc"
+    },
+    "tokenizer_config.json": {
+      "bytes": 9762,
+      "sha256": "3c0884a30471f4f542dc89630f62a380bb70a341fafda826136a7be921fec7ea"
+    },
+    "vocab.json": {
+      "bytes": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "complete": true,
+  "cuda": "13.0",
+  "encoder": {
+    "checkpoint": "/kaggle/input/models/michaildarm/f2llm-v2-8b/transformers/default/1",
+    "device_map": "auto",
+    "dimension": 4096,
+    "dtype": "bfloat16",
+    "gpu_names": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "max_length": 512,
+    "padding_side": "right",
+    "pooling": "last-token",
+    "prefix": "",
+    "repository": "codefuse-ai/F2LLM-v2-8B",
+    "requested_revision": null,
+    "resolved_revision": null
+  },
+  "gpu": [
+    "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  ],
+  "load_seconds": 0.967624457999591,
+  "measurements": [
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15382532608,
+      "repeat": 1,
+      "seconds": 1.5625473449999845,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 341.1096641042933
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15382532608,
+      "repeat": 2,
+      "seconds": 1.5607951949996277,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 341.4925941004881
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15382532608,
+      "repeat": 3,
+      "seconds": 1.5617654050001875,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 341.28044986368235
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15350504960,
+      "repeat": 1,
+      "seconds": 0.9085657919995356,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 364.31043620027594
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15350504960,
+      "repeat": 2,
+      "seconds": 0.9074522619994241,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 364.7574796614591
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15350504960,
+      "repeat": 3,
+      "seconds": 0.9075847720005186,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 364.7042240146917
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15777004544,
+      "repeat": 1,
+      "seconds": 11.26733584700014,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 232.17555911378057
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15777004544,
+      "repeat": 2,
+      "seconds": 11.272522446999574,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 232.068732823531
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15777004544,
+      "repeat": 3,
+      "seconds": 11.29035123199992,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 231.70226915399635
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15656799232,
+      "repeat": 1,
+      "seconds": 10.203139713000382,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 224.8327538901666
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15656799232,
+      "repeat": 2,
+      "seconds": 10.215131210000436,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 224.56882372242208
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15656799232,
+      "repeat": 3,
+      "seconds": 10.225020847999986,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 224.35162080365896
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15620806656,
+      "repeat": 1,
+      "seconds": 9.472646058000464,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 276.16359610423353
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15620806656,
+      "repeat": 2,
+      "seconds": 9.474145498000325,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 276.1198886540374
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15620806656,
+      "repeat": 3,
+      "seconds": 9.479358535999381,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 275.96804046026125
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15597410816,
+      "repeat": 1,
+      "seconds": 224.43346825500066,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 286.33429986914683
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15597410816,
+      "repeat": 2,
+      "seconds": 224.20151251199968,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 286.6305373232508
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15597410816,
+      "repeat": 3,
+      "seconds": 224.2372607669995,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 286.58484223446885
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15890312192,
+      "repeat": 1,
+      "seconds": 8.353101013000014,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 129.4130165931944
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15890312192,
+      "repeat": 2,
+      "seconds": 8.355536392999966,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 129.37529670813612
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15890312192,
+      "repeat": 3,
+      "seconds": 8.356354131999979,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 129.3626362554931
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15595303424,
+      "repeat": 1,
+      "seconds": 4.687786247999611,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 232.94577487742367
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15595303424,
+      "repeat": 2,
+      "seconds": 4.684595329000331,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 233.10444623463928
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15595303424,
+      "repeat": 3,
+      "seconds": 4.690233997000178,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 232.82420465555265
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 17033577472,
+      "repeat": 1,
+      "seconds": 39.06465247899996,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 34.89087739184957
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 17033577472,
+      "repeat": 2,
+      "seconds": 39.04104039499998,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 34.91197945059273
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 17033577472,
+      "repeat": 3,
+      "seconds": 39.04608633399948,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 34.90746776362998
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15726973952,
+      "repeat": 1,
+      "seconds": 18.21170062300007,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 177.13886620373023
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15726973952,
+      "repeat": 2,
+      "seconds": 18.201861235999786,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 177.23462222751107
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15726973952,
+      "repeat": 3,
+      "seconds": 18.214165031999983,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 177.11489899934068
+    }
+  ],
+  "model": "codefuse-ai_F2LLM-v2-8B",
+  "outputs": {
+    "embeddings/record/abt_buy/codefuse-ai_F2LLM-v2-8B_left.npy": {
+      "bytes": 17711232,
+      "dtype": "float32",
+      "input_sha256": "8215c954982fd6b93a3bf5a0ca2a481edd19ec1087c66b4e5cdae84a863904d1",
+      "reused": null,
+      "save_seconds": 0.0017293390001213993,
+      "sha256": "36fa13a456058d577c3ad347ab3658180c68ea060b287c2cebb97f6390b4d42f",
+      "shape": [
+        1081,
+        4096
+      ],
+      "text_sha256": "89a391466dd2357def677b8df676e460c1ad158c62c8915f5a6f295fdbadbc38"
+    },
+    "embeddings/record/abt_buy/codefuse-ai_F2LLM-v2-8B_right.npy": {
+      "bytes": 17891456,
+      "dtype": "float32",
+      "input_sha256": "37d78c33f85b27e92be1d8ee1b863ba7107dfe369c6ca1dc7961c89b460dd47a",
+      "reused": null,
+      "save_seconds": 0.0016112789999169763,
+      "sha256": "1139af3dda04ba04c56c61c33b507c6e5feba10d5e182f403dacffb2b1773afa",
+      "shape": [
+        1092,
+        4096
+      ],
+      "text_sha256": "799dae283f7251bcb869b70c7baced85096341bca3ed62ae76f268d4628a6584"
+    },
+    "embeddings/record/amazon_googleproducts/codefuse-ai_F2LLM-v2-8B_left.npy": {
+      "bytes": 22331520,
+      "dtype": "float32",
+      "input_sha256": "ed9295ef44a5747e01253062a48ce43fc051dccae3706f29ad3b6bedd569f55d",
+      "reused": null,
+      "save_seconds": 0.0016981799999484792,
+      "sha256": "e1bb31dd440f6000f216b046d30a66c98e662f081ff08511da9105449e245b8a",
+      "shape": [
+        1363,
+        4096
+      ],
+      "text_sha256": "aae9ad489b4fc1dfa953854f61635cd4bdf0d24fdae2de97a04d04cb89c7e7e7"
+    },
+    "embeddings/record/amazon_googleproducts/codefuse-ai_F2LLM-v2-8B_right.npy": {
+      "bytes": 52854912,
+      "dtype": "float32",
+      "input_sha256": "06d0f417761597696a09d1c8cbbb28437044b3dbb4b09a428f1f8e026d4e80c9",
+      "reused": null,
+      "save_seconds": 0.004060899000251084,
+      "sha256": "18280d8a0e8c4cceeddf4e459713866f7d2346661c2c84d810cba35deff09a3c",
+      "shape": [
+        3226,
+        4096
+      ],
+      "text_sha256": "13860ae428d199ba7b95127074f4e9bb7e3ff90528c882cc82f77d5fc7d63639"
+    },
+    "embeddings/record/dblp_acm/codefuse-ai_F2LLM-v2-8B_left.npy": {
+      "bytes": 42860672,
+      "dtype": "float32",
+      "input_sha256": "32863e8b4e7e18e5254c3e0e05cbc282af2e1e6e9d58e124605ebcbaa178ae7f",
+      "reused": null,
+      "save_seconds": 0.0033313990006718086,
+      "sha256": "5834e17d8aa8494041dfb0d5c2dcae5ec3f5f3b004234dd07c40607207c41ac1",
+      "shape": [
+        2616,
+        4096
+      ],
+      "text_sha256": "4bbbcd186f2824570b6143f807b2505e9fb9d11c73a288af328e3a045a59c4d1"
+    },
+    "embeddings/record/dblp_acm/codefuse-ai_F2LLM-v2-8B_right.npy": {
+      "bytes": 37585024,
+      "dtype": "float32",
+      "input_sha256": "32055f1dfa619a4fdca33e7de729c66686a2fb3c71589921a6a3bd3af389120e",
+      "reused": null,
+      "save_seconds": 0.0028301889997237595,
+      "sha256": "31ac3384e7a8c42576c30c29c0fc6931b17a507b262f508831c321462b824736",
+      "shape": [
+        2294,
+        4096
+      ],
+      "text_sha256": "4588bd4eb009af01ac4a66b9d80aa8644b697073426955ff316f2f6d60e08b5e"
+    },
+    "embeddings/record/dblp_scholar/codefuse-ai_F2LLM-v2-8B_left.npy": {
+      "bytes": 42860672,
+      "dtype": "float32",
+      "input_sha256": "373a102de2ed1915ffcb70b420054551347fcc1a5f36f207bee8c3383f0374c8",
+      "reused": null,
+      "save_seconds": 0.0033399989997633384,
+      "sha256": "784e565f80ad3970f88cb5a8b8c2779c45033c7d86847b9a913308d3639aca19",
+      "shape": [
+        2616,
+        4096
+      ],
+      "text_sha256": "8a2abc367d157ab377861dcaf7b321afe481d607494402268153c6a2ff8c75cf"
+    },
+    "embeddings/record/dblp_scholar/codefuse-ai_F2LLM-v2-8B_right.npy": {
+      "bytes": 1052885120,
+      "dtype": "float32",
+      "input_sha256": "f96d7df3741d5f4413c0fb47c44741f5d382e5957734a5ae7def2343b1fcfb22",
+      "reused": null,
+      "save_seconds": 0.07396843300011824,
+      "sha256": "ec3c2e7762989d357b7a9ae0ac8095460a3813aaf2185c720663baeaae5863c1",
+      "shape": [
+        64263,
+        4096
+      ],
+      "text_sha256": "36656021f7a93d8cac39b944681379dfe91848175c7147babd2917f7000612cc"
+    },
+    "embeddings/record/fodors_zagats/codefuse-ai_F2LLM-v2-8B_left.npy": {
+      "bytes": 8732800,
+      "dtype": "float32",
+      "input_sha256": "596476f1684c8cc89ed386cd13538fdad47697c93d5d16672cf0c3f38e012eec",
+      "reused": null,
+      "save_seconds": 0.000913599999876169,
+      "sha256": "65dddc1776721e79215b1fa54a782f9825208daed8930bb62f4a2336a3af8697",
+      "shape": [
+        533,
+        4096
+      ],
+      "text_sha256": "e5abcd29f837c071411511d6d30dbe961cd06111ebc3e9a3bd4a12add3e51e38"
+    },
+    "embeddings/record/fodors_zagats/codefuse-ai_F2LLM-v2-8B_right.npy": {
+      "bytes": 5423232,
+      "dtype": "float32",
+      "input_sha256": "2fb49939643afa0559ec22f2fcf98e659023cbbbb5f45fdb4e26d54321b69d7d",
+      "reused": null,
+      "save_seconds": 0.0005635099996652571,
+      "sha256": "040d2b90afa79bd882a1690d556eb88fdaed3274f6386cf5be9cfb7b4b81b4ce",
+      "shape": [
+        331,
+        4096
+      ],
+      "text_sha256": "e47659e01ca370445a2edd1781c6a191a61efb667b17d5385a1ee48a33dfff99"
+    }
+  },
+  "packages": {
+    "accelerate": "1.15.0",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "python": "3.13.16"
+}

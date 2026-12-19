@@ -6,7 +6,7 @@ DOCKER_PARAMETERS := \
 	-w /app \
 	-e PYTHON=python3
 
-.PHONY: init run_module reviewer-example .require-module
+.PHONY: init run_module reviewer-example record-timings .require-module
 
 init:
 	docker build -t "$(DOCKER_IMAGE)" "$(ROOT)"
@@ -16,6 +16,9 @@ run_module: .require-module
 
 reviewer-example:
 	$(MAKE) --no-print-directory run_module module="bash scripts/reviewer_example.sh"
+
+record-timings:
+	$(MAKE) --no-print-directory run_module module="python -m utils.record_timings --evidence-only"
 
 .require-module:
 ifndef module

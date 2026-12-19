@@ -1,0 +1,569 @@
+{
+  "checkpoint_files": {
+    "config.json": {
+      "bytes": 727,
+      "sha256": "78d2861cbbfd80eee05839200c5a3b7ed64c789f6c1cab4fbb84cc4eae33eaf5"
+    },
+    "config_sentence_transformers.json": {
+      "bytes": 215,
+      "sha256": "10667c72ddb772627bf1780cb7f86af8e2ae0032b8c243c731172064105c6961"
+    },
+    "generation_config.json": {
+      "bytes": 117,
+      "sha256": "28396d421a2108acce96383f6a7de78008f7f1b17f807958f3c14c51dbfb65fb"
+    },
+    "model-00001-of-00002.safetensors": {
+      "bytes": 4965826464,
+      "sha256": "e70bfe3c970523fb7ef4eddffed2254ce3f1e7150c3de2af4342de129dd756f8"
+    },
+    "model-00002-of-00002.safetensors": {
+      "bytes": 3077765624,
+      "sha256": "ed1b87c8e9eb7e535a1a155e4fd00d9f4dba80e58a6db48a4c9f82cede7079c1"
+    },
+    "model.safetensors.index.json": {
+      "bytes": 30431,
+      "sha256": "9d130c7f24fa1f9a2a7e19fad42c7d6d2d6fea31b180bdf3e8aac1924c26c39a"
+    },
+    "modules.json": {
+      "bytes": 349,
+      "sha256": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf"
+    },
+    "tokenizer.json": {
+      "bytes": 11422947,
+      "sha256": "83cdf8c3a34f68862319cb1810ee7b1e2c0a44e0864ae930194ddb76bb7feb8d"
+    },
+    "tokenizer_config.json": {
+      "bytes": 7256,
+      "sha256": "2f58f4bbd7bbce15d683f525954ef3a92cd82f5e06415a9c513859bf8ab72436"
+    },
+    "vocab.json": {
+      "bytes": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "complete": true,
+  "cuda": "13.0",
+  "encoder": {
+    "checkpoint": "/kaggle/input/models/michaildarm/qwen3-embedding-4b/transformers/default/1",
+    "device_map": "auto",
+    "dimension": 2560,
+    "dtype": "bfloat16",
+    "gpu_names": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "max_length": 512,
+    "padding_side": "right",
+    "pooling": "last-token",
+    "prefix": "",
+    "repository": "Qwen/Qwen3-Embedding-4B",
+    "requested_revision": null,
+    "resolved_revision": null
+  },
+  "gpu": [
+    "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  ],
+  "load_seconds": 14.627705095000238,
+  "measurements": [
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8534648320,
+      "repeat": 1,
+      "seconds": 1.124278446000062,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 474.081845023622
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8534648320,
+      "repeat": 2,
+      "seconds": 1.0295945319999191,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 517.6795169693479
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8534648320,
+      "repeat": 3,
+      "seconds": 1.0261921829996936,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 519.3958878559877
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8477422080,
+      "repeat": 1,
+      "seconds": 0.5885291600002347,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 562.4190311995212
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8477422080,
+      "repeat": 2,
+      "seconds": 0.5857759420000548,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 565.0624688850213
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8477422080,
+      "repeat": 3,
+      "seconds": 0.5848764419997678,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 565.9314963486448
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9358009344,
+      "repeat": 1,
+      "seconds": 7.147427947000324,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 366.00578829170274
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9358009344,
+      "repeat": 2,
+      "seconds": 7.1392292599998655,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 366.4261091399731
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9358009344,
+      "repeat": 3,
+      "seconds": 7.1433229680001205,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 366.2161170254896
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9099949056,
+      "repeat": 1,
+      "seconds": 6.43478973900028,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 356.49960496710804
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9099949056,
+      "repeat": 2,
+      "seconds": 6.429809071999898,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 356.77575715113494
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9099949056,
+      "repeat": 3,
+      "seconds": 6.430214190999777,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 356.75327941810383
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9035939840,
+      "repeat": 1,
+      "seconds": 5.978481082000144,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 437.56933644503533
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9035939840,
+      "repeat": 2,
+      "seconds": 5.9759427439998944,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 437.75519814452326
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9035939840,
+      "repeat": 3,
+      "seconds": 5.977320482999858,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 437.65429801533736
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8988459520,
+      "repeat": 1,
+      "seconds": 142.0872976159999,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 452.27829002473476
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8988459520,
+      "repeat": 2,
+      "seconds": 142.00181916500014,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 452.55054039363466
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8988459520,
+      "repeat": 3,
+      "seconds": 142.00416990700023,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 452.54304885614556
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9562477568,
+      "repeat": 1,
+      "seconds": 5.1884229250003955,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 208.34847421385132
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9562477568,
+      "repeat": 2,
+      "seconds": 5.189408726000238,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 208.3088954978472
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9562477568,
+      "repeat": 3,
+      "seconds": 5.189129445000162,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 208.32010676503103
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8985827840,
+      "repeat": 1,
+      "seconds": 2.9776215310002954,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 366.7356608726415
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8985827840,
+      "repeat": 2,
+      "seconds": 2.964869045999876,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 368.31306309238107
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 8985827840,
+      "repeat": 3,
+      "seconds": 2.9647081060002165,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 368.33305706889723
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 11852819456,
+      "repeat": 1,
+      "seconds": 25.539471332000176,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 53.36837173650508
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 11852819456,
+      "repeat": 2,
+      "seconds": 25.537620271999913,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 53.37224007103071
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 11852819456,
+      "repeat": 3,
+      "seconds": 25.535699773000033,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 53.37625411155394
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9229138944,
+      "repeat": 1,
+      "seconds": 11.414253618999737,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 282.62908006793555
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9229138944,
+      "repeat": 2,
+      "seconds": 11.41147477000004,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 282.69790408518674
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 9229138944,
+      "repeat": 3,
+      "seconds": 11.413996819999738,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 282.6354388278228
+    }
+  ],
+  "model": "Qwen_Qwen3-Embedding-4B",
+  "outputs": {
+    "embeddings/record/abt_buy/Qwen_Qwen3-Embedding-4B_left.npy": {
+      "bytes": 11069568,
+      "dtype": "float32",
+      "input_sha256": "8215c954982fd6b93a3bf5a0ca2a481edd19ec1087c66b4e5cdae84a863904d1",
+      "reused": null,
+      "save_seconds": 0.0010667290002857044,
+      "sha256": "29961e4cda7446deb4b0e435e26a94dc63547ca54ac6d76d68f345132e95fc93",
+      "shape": [
+        1081,
+        2560
+      ],
+      "text_sha256": "89a391466dd2357def677b8df676e460c1ad158c62c8915f5a6f295fdbadbc38"
+    },
+    "embeddings/record/abt_buy/Qwen_Qwen3-Embedding-4B_right.npy": {
+      "bytes": 11182208,
+      "dtype": "float32",
+      "input_sha256": "37d78c33f85b27e92be1d8ee1b863ba7107dfe369c6ca1dc7961c89b460dd47a",
+      "reused": null,
+      "save_seconds": 0.0010479400002623152,
+      "sha256": "dde13d5e731e01278d951d759a19c2f34ae18f7cd000a6b31aed11e4cf59c06d",
+      "shape": [
+        1092,
+        2560
+      ],
+      "text_sha256": "799dae283f7251bcb869b70c7baced85096341bca3ed62ae76f268d4628a6584"
+    },
+    "embeddings/record/amazon_googleproducts/Qwen_Qwen3-Embedding-4B_left.npy": {
+      "bytes": 13957248,
+      "dtype": "float32",
+      "input_sha256": "ed9295ef44a5747e01253062a48ce43fc051dccae3706f29ad3b6bedd569f55d",
+      "reused": null,
+      "save_seconds": 0.0012615300001925789,
+      "sha256": "752911a767cfbf919aa89ae041db77229dcd435b5449158c53bf8597a4e88c21",
+      "shape": [
+        1363,
+        2560
+      ],
+      "text_sha256": "aae9ad489b4fc1dfa953854f61635cd4bdf0d24fdae2de97a04d04cb89c7e7e7"
+    },
+    "embeddings/record/amazon_googleproducts/Qwen_Qwen3-Embedding-4B_right.npy": {
+      "bytes": 33034368,
+      "dtype": "float32",
+      "input_sha256": "06d0f417761597696a09d1c8cbbb28437044b3dbb4b09a428f1f8e026d4e80c9",
+      "reused": null,
+      "save_seconds": 0.0025727590000315104,
+      "sha256": "b04b9c298d1ea86f0df02e7b6f537e7fb659764e4e19ea615c420f1dc11d0375",
+      "shape": [
+        3226,
+        2560
+      ],
+      "text_sha256": "13860ae428d199ba7b95127074f4e9bb7e3ff90528c882cc82f77d5fc7d63639"
+    },
+    "embeddings/record/dblp_acm/Qwen_Qwen3-Embedding-4B_left.npy": {
+      "bytes": 26787968,
+      "dtype": "float32",
+      "input_sha256": "32863e8b4e7e18e5254c3e0e05cbc282af2e1e6e9d58e124605ebcbaa178ae7f",
+      "reused": null,
+      "save_seconds": 0.00200291000010111,
+      "sha256": "cc9a89d61f807ff35c6523d7137e46aa7cf7469a190195aeeddc9e76ced6ee40",
+      "shape": [
+        2616,
+        2560
+      ],
+      "text_sha256": "4bbbcd186f2824570b6143f807b2505e9fb9d11c73a288af328e3a045a59c4d1"
+    },
+    "embeddings/record/dblp_acm/Qwen_Qwen3-Embedding-4B_right.npy": {
+      "bytes": 23490688,
+      "dtype": "float32",
+      "input_sha256": "32055f1dfa619a4fdca33e7de729c66686a2fb3c71589921a6a3bd3af389120e",
+      "reused": null,
+      "save_seconds": 0.0018602800000735442,
+      "sha256": "1482ed584f35cf345e828c78f3f58433c431d068dde0ee3e6608c6154d22e98e",
+      "shape": [
+        2294,
+        2560
+      ],
+      "text_sha256": "4588bd4eb009af01ac4a66b9d80aa8644b697073426955ff316f2f6d60e08b5e"
+    },
+    "embeddings/record/dblp_scholar/Qwen_Qwen3-Embedding-4B_left.npy": {
+      "bytes": 26787968,
+      "dtype": "float32",
+      "input_sha256": "373a102de2ed1915ffcb70b420054551347fcc1a5f36f207bee8c3383f0374c8",
+      "reused": null,
+      "save_seconds": 0.0020592900000337977,
+      "sha256": "7e66a7726cbc5289d50e103879e3dbb950b3f0dc852113bd1bd057d75ade04fb",
+      "shape": [
+        2616,
+        2560
+      ],
+      "text_sha256": "8a2abc367d157ab377861dcaf7b321afe481d607494402268153c6a2ff8c75cf"
+    },
+    "embeddings/record/dblp_scholar/Qwen_Qwen3-Embedding-4B_right.npy": {
+      "bytes": 658053248,
+      "dtype": "float32",
+      "input_sha256": "f96d7df3741d5f4413c0fb47c44741f5d382e5957734a5ae7def2343b1fcfb22",
+      "reused": null,
+      "save_seconds": 0.04675215799989019,
+      "sha256": "401644a85060a865b58394a21567125a29de782970e562f2cb12d2335b6cb539",
+      "shape": [
+        64263,
+        2560
+      ],
+      "text_sha256": "36656021f7a93d8cac39b944681379dfe91848175c7147babd2917f7000612cc"
+    },
+    "embeddings/record/fodors_zagats/Qwen_Qwen3-Embedding-4B_left.npy": {
+      "bytes": 5458048,
+      "dtype": "float32",
+      "input_sha256": "596476f1684c8cc89ed386cd13538fdad47697c93d5d16672cf0c3f38e012eec",
+      "reused": null,
+      "save_seconds": 0.0006122200002209865,
+      "sha256": "17576a4a30ebca0ca572eda94db68c76181d8c506816168339ac64277e6e9ead",
+      "shape": [
+        533,
+        2560
+      ],
+      "text_sha256": "e5abcd29f837c071411511d6d30dbe961cd06111ebc3e9a3bd4a12add3e51e38"
+    },
+    "embeddings/record/fodors_zagats/Qwen_Qwen3-Embedding-4B_right.npy": {
+      "bytes": 3389568,
+      "dtype": "float32",
+      "input_sha256": "2fb49939643afa0559ec22f2fcf98e659023cbbbb5f45fdb4e26d54321b69d7d",
+      "reused": null,
+      "save_seconds": 0.00044625999998970656,
+      "sha256": "48ec94183c392ae9fb0a192a26e7fe4aa64564baac68cb51d3f7f4e156c3471a",
+      "shape": [
+        331,
+        2560
+      ],
+      "text_sha256": "e47659e01ca370445a2edd1781c6a191a61efb667b17d5385a1ee48a33dfff99"
+    }
+  },
+  "packages": {
+    "accelerate": "1.15.0",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "python": "3.13.16"
+}

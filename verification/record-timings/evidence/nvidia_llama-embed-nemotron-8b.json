@@ -1,0 +1,581 @@
+{
+  "checkpoint_files": {
+    "config.json": {
+      "bytes": 1077,
+      "sha256": "6d054fe332166b48f583a04ef15fe181c75d85d3fe3196f9274f00df51a5b68e"
+    },
+    "config_sentence_transformers.json": {
+      "bytes": 362,
+      "sha256": "b9eaf5723cc53e73d7668f0a24caa993b59295da1b304b6553b234935980ee58"
+    },
+    "llama_bidirectional_model.py": {
+      "bytes": 1777,
+      "sha256": "866291cc21dcd0b522051446641b021cdb3a1109f2242ce504ee97a6fca335ef"
+    },
+    "model-00001-of-00004.safetensors": {
+      "bytes": 4976698176,
+      "sha256": "41c5136ff6a71cb15c156972f2e8a5d3477d578d036ac0311e54dc68b954fd52"
+    },
+    "model-00002-of-00004.safetensors": {
+      "bytes": 4999802096,
+      "sha256": "46e6d985bd172a5ec6f36e5cf31f3aed4099ae7f1eeafb15dad56583c44977a7"
+    },
+    "model-00003-of-00004.safetensors": {
+      "bytes": 4915915576,
+      "sha256": "c7e038a77347c202bd59348ef15a58d4170debeb48d93639c34073c269a8dc8e"
+    },
+    "model-00004-of-00004.safetensors": {
+      "bytes": 117465520,
+      "sha256": "06136d433661a550c8b08e1d5944f4ea591c27e0383506a8fa0fad72c3bcfd0c"
+    },
+    "model.safetensors.index.json": {
+      "bytes": 22152,
+      "sha256": "c46becf7b0b10e2effaeef5c1ba82acb7e48270d6667fd5018f72743511ebae8"
+    },
+    "modules.json": {
+      "bytes": 349,
+      "sha256": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf"
+    },
+    "sentence_bert_config.json": {
+      "bytes": 60,
+      "sha256": "8a432b07f6cf8a8eece958fc97aeb5f104cb05ecacc8b3bd8640b0b3c05cfb72"
+    },
+    "special_tokens_map.json": {
+      "bytes": 335,
+      "sha256": "849070cae53bd45439e64ce5b1ddd650a66081b1bd47895c5a58939a05055579"
+    },
+    "tokenizer.json": {
+      "bytes": 17209920,
+      "sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+    },
+    "tokenizer_config.json": {
+      "bytes": 50560,
+      "sha256": "fb0b184bfd935cbe6f8290f1af424c17814fd24dfc5aaac3be9b0b674fe40631"
+    }
+  },
+  "complete": true,
+  "cuda": "13.0",
+  "encoder": {
+    "checkpoint": "/kaggle/input/models/michaildarm/llama-embed-nemotron-8b/transformers/default/1",
+    "device_map": "auto",
+    "dimension": 4096,
+    "dtype": "bfloat16",
+    "gpu_names": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "max_length": 512,
+    "padding_side": "right",
+    "pooling": "last-token",
+    "prefix": "",
+    "repository": "nvidia/llama-embed-nemotron-8b",
+    "requested_revision": null,
+    "resolved_revision": null
+  },
+  "gpu": [
+    "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  ],
+  "load_seconds": 1.5502980790006404,
+  "measurements": [
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15248696832,
+      "repeat": 1,
+      "seconds": 1.285560551999879,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 414.60513016741214
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15248696832,
+      "repeat": 2,
+      "seconds": 1.285368261998883,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 414.66715474297524
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15248696832,
+      "repeat": 3,
+      "seconds": 1.286375200999828,
+      "side": "left",
+      "texts": 533,
+      "texts_per_second": 414.34256473984317
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15213004288,
+      "repeat": 1,
+      "seconds": 0.7320864439989236,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 452.13239872597154
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15213004288,
+      "repeat": 2,
+      "seconds": 0.7296432349994575,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 453.6463632123528
+    },
+    {
+      "batch_size": 32,
+      "dataset": "fodors_zagats",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15213004288,
+      "repeat": 3,
+      "seconds": 0.7306900740004494,
+      "side": "right",
+      "texts": 331,
+      "texts_per_second": 452.99643689945134
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15710292480,
+      "repeat": 1,
+      "seconds": 10.389942288000384,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 251.78195676998965
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15710292480,
+      "repeat": 2,
+      "seconds": 10.417353032000392,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 251.11945347000136
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15710292480,
+      "repeat": 3,
+      "seconds": 10.454421451999224,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 250.22905495164787
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15569887232,
+      "repeat": 1,
+      "seconds": 9.278464364999309,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 247.23918848614028
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15569887232,
+      "repeat": 2,
+      "seconds": 9.288415552000515,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 246.97430763699242
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_acm",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15569887232,
+      "repeat": 3,
+      "seconds": 9.305705228000079,
+      "side": "right",
+      "texts": 2294,
+      "texts_per_second": 246.5154379807291
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15538371584,
+      "repeat": 1,
+      "seconds": 8.73964280400105,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 299.3257343197576
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15538371584,
+      "repeat": 2,
+      "seconds": 8.751685801000349,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 298.91383894300475
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15538371584,
+      "repeat": 3,
+      "seconds": 8.754445941000085,
+      "side": "left",
+      "texts": 2616,
+      "texts_per_second": 298.81959608070355
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15508412928,
+      "repeat": 1,
+      "seconds": 204.65336116599974,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 314.00901325961894
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15508412928,
+      "repeat": 2,
+      "seconds": 204.4521975789994,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 314.31797144253767
+    },
+    {
+      "batch_size": 32,
+      "dataset": "dblp_scholar",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15508412928,
+      "repeat": 3,
+      "seconds": 204.44759892299953,
+      "side": "right",
+      "texts": 64263,
+      "texts_per_second": 314.3250414215096
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15718108160,
+      "repeat": 1,
+      "seconds": 7.012041093001244,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 154.16338633254045
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15718108160,
+      "repeat": 2,
+      "seconds": 7.022008280999216,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 153.94456354104102
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15718108160,
+      "repeat": 3,
+      "seconds": 7.015315462998842,
+      "side": "left",
+      "texts": 1081,
+      "texts_per_second": 154.09143119814945
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15447460352,
+      "repeat": 1,
+      "seconds": 3.9602605380005116,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 275.7394341917054
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15447460352,
+      "repeat": 2,
+      "seconds": 3.9598172990008607,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 275.7702988659434
+    },
+    {
+      "batch_size": 32,
+      "dataset": "abt_buy",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15447460352,
+      "repeat": 3,
+      "seconds": 3.963768847999745,
+      "side": "right",
+      "texts": 1092,
+      "texts_per_second": 275.4953787355842
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 17107923968,
+      "repeat": 1,
+      "seconds": 35.44435329699991,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 38.45464434289361
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 17107923968,
+      "repeat": 2,
+      "seconds": 35.452153275000455,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 38.446183774149965
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 17107923968,
+      "repeat": 3,
+      "seconds": 35.45461657499982,
+      "side": "left",
+      "texts": 1363,
+      "texts_per_second": 38.443512627382205
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15583660544,
+      "repeat": 1,
+      "seconds": 15.597865883999475,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 206.82316568122818
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15583660544,
+      "repeat": 2,
+      "seconds": 15.595382704001167,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 206.85609716857633
+    },
+    {
+      "batch_size": 32,
+      "dataset": "amazon_googleproducts",
+      "field": null,
+      "kind": "record",
+      "peak_memory_bytes": 15583660544,
+      "repeat": 3,
+      "seconds": 15.595632344000478,
+      "side": "right",
+      "texts": 3226,
+      "texts_per_second": 206.85278601358013
+    }
+  ],
+  "model": "nvidia_llama-embed-nemotron-8b",
+  "outputs": {
+    "embeddings/record/abt_buy/nvidia_llama-embed-nemotron-8b_left.npy": {
+      "bytes": 17711232,
+      "dtype": "float32",
+      "input_sha256": "8215c954982fd6b93a3bf5a0ca2a481edd19ec1087c66b4e5cdae84a863904d1",
+      "reused": null,
+      "save_seconds": 0.0015716089983470738,
+      "sha256": "993f0bd2b47ac259a5c56a11a6ba90f1fea8a30dca375aa8dd819f42407f8c1f",
+      "shape": [
+        1081,
+        4096
+      ],
+      "text_sha256": "89a391466dd2357def677b8df676e460c1ad158c62c8915f5a6f295fdbadbc38"
+    },
+    "embeddings/record/abt_buy/nvidia_llama-embed-nemotron-8b_right.npy": {
+      "bytes": 17891456,
+      "dtype": "float32",
+      "input_sha256": "37d78c33f85b27e92be1d8ee1b863ba7107dfe369c6ca1dc7961c89b460dd47a",
+      "reused": null,
+      "save_seconds": 0.0015275290006684372,
+      "sha256": "b2e1c6b51598393b655b82c339eb5e8a7ceb1183794800035ac7c36410cc24b3",
+      "shape": [
+        1092,
+        4096
+      ],
+      "text_sha256": "799dae283f7251bcb869b70c7baced85096341bca3ed62ae76f268d4628a6584"
+    },
+    "embeddings/record/amazon_googleproducts/nvidia_llama-embed-nemotron-8b_left.npy": {
+      "bytes": 22331520,
+      "dtype": "float32",
+      "input_sha256": "ed9295ef44a5747e01253062a48ce43fc051dccae3706f29ad3b6bedd569f55d",
+      "reused": null,
+      "save_seconds": 0.0020760789993801154,
+      "sha256": "b39e3819132e3d24e1f24cbaeb3c602a3414d643aaaa5abd5fd405bb3de2471c",
+      "shape": [
+        1363,
+        4096
+      ],
+      "text_sha256": "aae9ad489b4fc1dfa953854f61635cd4bdf0d24fdae2de97a04d04cb89c7e7e7"
+    },
+    "embeddings/record/amazon_googleproducts/nvidia_llama-embed-nemotron-8b_right.npy": {
+      "bytes": 52854912,
+      "dtype": "float32",
+      "input_sha256": "06d0f417761597696a09d1c8cbbb28437044b3dbb4b09a428f1f8e026d4e80c9",
+      "reused": null,
+      "save_seconds": 0.004312788998504402,
+      "sha256": "8ad1502948716ad9275fb9caa096119d58ba64abe7cf95edad29e8676aaf130e",
+      "shape": [
+        3226,
+        4096
+      ],
+      "text_sha256": "13860ae428d199ba7b95127074f4e9bb7e3ff90528c882cc82f77d5fc7d63639"
+    },
+    "embeddings/record/dblp_acm/nvidia_llama-embed-nemotron-8b_left.npy": {
+      "bytes": 42860672,
+      "dtype": "float32",
+      "input_sha256": "32863e8b4e7e18e5254c3e0e05cbc282af2e1e6e9d58e124605ebcbaa178ae7f",
+      "reused": null,
+      "save_seconds": 0.003345769999214099,
+      "sha256": "cfd6f7fd25ad288dc3354f6098c594d85fcdb5bde4e6367dea21922fe3796a25",
+      "shape": [
+        2616,
+        4096
+      ],
+      "text_sha256": "4bbbcd186f2824570b6143f807b2505e9fb9d11c73a288af328e3a045a59c4d1"
+    },
+    "embeddings/record/dblp_acm/nvidia_llama-embed-nemotron-8b_right.npy": {
+      "bytes": 37585024,
+      "dtype": "float32",
+      "input_sha256": "32055f1dfa619a4fdca33e7de729c66686a2fb3c71589921a6a3bd3af389120e",
+      "reused": null,
+      "save_seconds": 0.003021430000444525,
+      "sha256": "fa704bc153912378c865d9fc907d6ca34afa46b0ab58d929fad072ad8176ff11",
+      "shape": [
+        2294,
+        4096
+      ],
+      "text_sha256": "4588bd4eb009af01ac4a66b9d80aa8644b697073426955ff316f2f6d60e08b5e"
+    },
+    "embeddings/record/dblp_scholar/nvidia_llama-embed-nemotron-8b_left.npy": {
+      "bytes": 42860672,
+      "dtype": "float32",
+      "input_sha256": "373a102de2ed1915ffcb70b420054551347fcc1a5f36f207bee8c3383f0374c8",
+      "reused": null,
+      "save_seconds": 0.0032268690010823775,
+      "sha256": "ad51aaee3ac42c50ebe11c291cc2d906f798bcc62d0b6e3e5c05a85365c9dc53",
+      "shape": [
+        2616,
+        4096
+      ],
+      "text_sha256": "8a2abc367d157ab377861dcaf7b321afe481d607494402268153c6a2ff8c75cf"
+    },
+    "embeddings/record/dblp_scholar/nvidia_llama-embed-nemotron-8b_right.npy": {
+      "bytes": 1052885120,
+      "dtype": "float32",
+      "input_sha256": "f96d7df3741d5f4413c0fb47c44741f5d382e5957734a5ae7def2343b1fcfb22",
+      "reused": null,
+      "save_seconds": 0.07530893200055289,
+      "sha256": "9b2f9407b3e71d9f2dbf79aafe7ef8f2a068b2fdc4e456c89bac57e2598f2f17",
+      "shape": [
+        64263,
+        4096
+      ],
+      "text_sha256": "36656021f7a93d8cac39b944681379dfe91848175c7147babd2917f7000612cc"
+    },
+    "embeddings/record/fodors_zagats/nvidia_llama-embed-nemotron-8b_left.npy": {
+      "bytes": 8732800,
+      "dtype": "float32",
+      "input_sha256": "596476f1684c8cc89ed386cd13538fdad47697c93d5d16672cf0c3f38e012eec",
+      "reused": null,
+      "save_seconds": 0.0009449099998164456,
+      "sha256": "5ed123392e077bb01e5af6348bb7a8b82507b8d346f0f39fd072a5de76a66923",
+      "shape": [
+        533,
+        4096
+      ],
+      "text_sha256": "e5abcd29f837c071411511d6d30dbe961cd06111ebc3e9a3bd4a12add3e51e38"
+    },
+    "embeddings/record/fodors_zagats/nvidia_llama-embed-nemotron-8b_right.npy": {
+      "bytes": 5423232,
+      "dtype": "float32",
+      "input_sha256": "2fb49939643afa0559ec22f2fcf98e659023cbbbb5f45fdb4e26d54321b69d7d",
+      "reused": null,
+      "save_seconds": 0.0005239199999778066,
+      "sha256": "7b12a960888899f8a213b7bd662785335616f3bb7a00789d41a82333642b825e",
+      "shape": [
+        331,
+        4096
+      ],
+      "text_sha256": "e47659e01ca370445a2edd1781c6a191a61efb667b17d5385a1ee48a33dfff99"
+    }
+  },
+  "packages": {
+    "accelerate": "1.15.0",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "python": "3.13.16"
+}

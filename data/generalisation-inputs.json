@@ -1,0 +1,238 @@
+{
+  "schema": "zeroerpp-generalisation-inputs-v1",
+  "source": {
+    "repository": "mdarm/pyJedAI",
+    "commit": "16524c48fd642493b5a3a267a4d1064bf19f90b1",
+    "path": "data/ccer"
+  },
+  "datasets": {
+    "D5": {
+      "attributes": [
+        "title",
+        "name",
+        "episode",
+        "season",
+        "year",
+        "genre",
+        "runtime"
+      ],
+      "left": {
+        "file": "imdb.csv",
+        "columns": [
+          "title",
+          "name",
+          "episodeNumber",
+          "seasonNumber",
+          "startYear",
+          "genre_list",
+          "runtimeMinutes"
+        ],
+        "rows": 5118,
+        "sha256": "41449186b0bc12a11c0a3f7dccc920cef412b9526e0ff26a27b6ce3cc832e203",
+        "prepared_sha256": "2a6d1971a5174b4fff6d3941709aa84e3770edbcc321f36e3f2438e915fa04bc"
+      },
+      "right": {
+        "file": "tmdb.csv",
+        "columns": [
+          "title",
+          "name",
+          "episodeNumber",
+          "seasonNumber",
+          "release_year",
+          "genre_list",
+          "runtime"
+        ],
+        "rows": 6056,
+        "sha256": "9f81d7e62b8dbb5a1bb77e787978e108db65b06d21c349b72dbdd05c4fb583b1",
+        "prepared_sha256": "6980ca6f2b28944aff3f67f71336159f3e9471572073da85c652a3a4232e8145"
+      },
+      "matches": {
+        "file": "gt.csv",
+        "columns": [
+          "D1",
+          "D2"
+        ],
+        "rows": 1968,
+        "sha256": "e8f5a7273457c367b6046081581736201fe739be2d65e1b6440cbff9867e990a",
+        "prepared_sha256": "ad316b3eb85db1e6746e4dc67b7be14d7846d0731d515eb43e8d5aa94b140a76"
+      }
+    },
+    "D6": {
+      "attributes": [
+        "title",
+        "name",
+        "episode",
+        "season",
+        "year"
+      ],
+      "left": {
+        "file": "imdb.csv",
+        "columns": [
+          "title",
+          "name",
+          "episodeNumber",
+          "seasonNumber",
+          "startYear"
+        ],
+        "rows": 5118,
+        "sha256": "41449186b0bc12a11c0a3f7dccc920cef412b9526e0ff26a27b6ce3cc832e203",
+        "prepared_sha256": "50c0d7e5db426573ed7c09cc96956f21de026b10a0296b19eb4cc06987ff7c76"
+      },
+      "right": {
+        "file": "tvdb.csv",
+        "columns": [
+          "title",
+          "name",
+          "episodeNumber",
+          "seasonNumber",
+          "releaseDate"
+        ],
+        "rows": 7810,
+        "sha256": "3be3d187c95b3f7848d38f9ab78c4ee145811421f767c84a44be552528e87ece",
+        "prepared_sha256": "4157f871396cab7846a59bf794e656220a049a7475e35096133db402c27cdc5a"
+      },
+      "matches": {
+        "file": "gt.csv",
+        "columns": [
+          "D1",
+          "D2"
+        ],
+        "rows": 1072,
+        "sha256": "f0d9a81981a144050b5155046c5e87d25e6df7ae2b9e47b2a8665075cd86c1b1",
+        "prepared_sha256": "b546d9d2230ae7a9331f6b041892d33968f6573a92da4374c2ec97012128eabd"
+      }
+    },
+    "D7": {
+      "attributes": [
+        "title",
+        "name",
+        "abstract",
+        "episode",
+        "season",
+        "release"
+      ],
+      "left": {
+        "file": "tmdb.csv",
+        "columns": [
+          "title",
+          "name",
+          "abstract",
+          "episodeNumber",
+          "seasonNumber",
+          "releaseDate"
+        ],
+        "rows": 6056,
+        "sha256": "9f81d7e62b8dbb5a1bb77e787978e108db65b06d21c349b72dbdd05c4fb583b1",
+        "prepared_sha256": "05a521d164479b6d5dc578ec87516e3a6ddfdf9f0cce6ade003b28e9ca49220f"
+      },
+      "right": {
+        "file": "tvdb.csv",
+        "columns": [
+          "title",
+          "name",
+          "abstract",
+          "episodeNumber",
+          "seasonNumber",
+          "releaseDate"
+        ],
+        "rows": 7810,
+        "sha256": "3be3d187c95b3f7848d38f9ab78c4ee145811421f767c84a44be552528e87ece",
+        "prepared_sha256": "a19759565e49dfa3d072490340b6babaede86a07a1f706f3d796e8aef268cf79"
+      },
+      "matches": {
+        "file": "gt.csv",
+        "columns": [
+          "D1",
+          "D2"
+        ],
+        "rows": 1095,
+        "sha256": "ce84de97631a8d1a3a5ef60d7308949c3a4b3a325ba335a9d2700d23df0b370f",
+        "prepared_sha256": "4885a197567e782ce17b2e0ce28574b839b9b12b5f42e4d828b6c3fb33851c8b"
+      }
+    },
+    "D8": {
+      "attributes": [
+        "title",
+        "modelno",
+        "price",
+        "shipweight",
+        "brand",
+        "dimensions"
+      ],
+      "left": {
+        "file": "walmart.csv",
+        "columns": [
+          "title",
+          "modelno",
+          "price",
+          "shipweight",
+          "brand",
+          "dimensions"
+        ],
+        "rows": 2554,
+        "sha256": "5f49d7b71771f0672b1c567d6662821226f4aa9289b2a49d5967f40d91160b7b",
+        "prepared_sha256": "25f36bab11801af1051de6bb150aa6c4afc76b292d1e6fa88442c0f4bb2a7bb9"
+      },
+      "right": {
+        "file": "amazon.csv",
+        "columns": [
+          "title",
+          "modelno",
+          "price",
+          "shipweight",
+          "brand",
+          "dimensions"
+        ],
+        "rows": 22074,
+        "sha256": "d910f9b0e5354bc62463e6f648b3c4037d14679eb31ccd536d874bafb6158e3c",
+        "prepared_sha256": "35ee9b1eb475034075517089b9fb7c5e1938c0c4568bd516f1b7d621716b8f81"
+      },
+      "matches": {
+        "file": "gt.csv",
+        "columns": [
+          "D1",
+          "D2"
+        ],
+        "rows": 853,
+        "sha256": "6a3e17511d82cb4ef224f8f58501b2cc2b935cd3c202d318870f358004a8ccff",
+        "prepared_sha256": "f96ac063ce2e762d76dc7b36270e8fb983b32d2ea52fc9996ad5230fa8587a3e"
+      }
+    },
+    "D10": {
+      "attributes": [
+        "title",
+        "starring"
+      ],
+      "left": {
+        "file": "imdb.csv",
+        "columns": [
+          "title",
+          "starring"
+        ],
+        "rows": 27615,
+        "sha256": "ee99de5ef6e05939b896ece94042521d4fc4551f8ccba6fe2c0d0f4fc881c053",
+        "prepared_sha256": "7d7189665855af2f24479a4b22d2eb07e629253ece12d9bdb9cd84178ea51b23"
+      },
+      "right": {
+        "file": "dbpedia.csv",
+        "columns": [
+          "title",
+          "actor name"
+        ],
+        "rows": 23182,
+        "sha256": "23921bf5ab425c7f1f7e3565c8fafa3b52245030005d6f0d9aa52404acf64351",
+        "prepared_sha256": "eefd7310e61df1792d8149709c7eea08be4cd9534b92829585216acb70f5836c"
+      },
+      "matches": {
+        "file": "gt.csv",
+        "columns": [
+          "D1",
+          "D2"
+        ],
+        "rows": 22863,
+        "sha256": "7a75610ba206fb54d109ae86055fda4b521ca51b6822c42c1bd79c3f186c230d",
+        "prepared_sha256": "307d56b949e1838c752dbf616fa973297d4f37a288defdf097b300b33d665c51"
+      }
+    }
+  }
+}

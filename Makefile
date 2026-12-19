@@ -20,6 +20,11 @@ reviewer-example:
 record-timings:
 	$(MAKE) --no-print-directory run_module module="python -m utils.record_timings --evidence-only"
 
+data/generalisation-inputs/vectors:
+	$(MAKE) --no-print-directory run_module module="python -m data.generalisation_release download --output-dir downloads/generalisation-v1"
+	$(MAKE) --no-print-directory run_module module="python -m data.generalisation_release unpack --public \
+		--source-dir downloads/generalisation-v1 --run-dir $@"
+
 .require-module:
 ifndef module
 	$(error module is required, for example module="bash scripts/reproduce.sh")

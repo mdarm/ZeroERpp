@@ -562,10 +562,9 @@ def full_verdicts(summary):
         "diagnostics": summary["diagnostic_reference_comparison"]["passed"] and summary["publication_diagnostics"]["complete"],
         "feature_timing_coverage": summary["feature_timing_coverage"]["complete"],
         "threshold_curves": summary["threshold_cells_available"] == len(PRIMARY_CELLS),
+        "candidate_pools": summary["candidate_pool_comparison"]["passed"],
     }
     strict_blocking = blocking.get("passed", False)
-    strict_complete = all(checks.values()) and strict_blocking
-    checks["candidate_pools"] = summary["candidate_pool_comparison"]["passed"]
     checks["blocking"] = strict_blocking or blocking.get("only_documented_differences", False)
     if not all(checks.values()):
         status = "unexpected_failure"
@@ -574,7 +573,7 @@ def full_verdicts(summary):
     else:
         status = "documented_differences"
     return {"blocking_replication_verified": strict_blocking,
-            "complete_replication_verified": strict_complete,
+            "complete_replication_verified": status == "exact_agreement",
             "reviewer_verdict": {"status": status, "checks": checks,
                                  "documented_blocking_differences": blocking.get("documented_differences", [])}}
 

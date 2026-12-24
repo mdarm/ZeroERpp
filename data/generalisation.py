@@ -10,14 +10,17 @@ import csv
 import hashlib
 import json
 from pathlib import Path
-from shutil import copyfileobj
 from tempfile import TemporaryDirectory
-from urllib.request import urlopen
-
 
 MANIFEST = json.loads(Path(__file__).with_name("generalisation-inputs.json").read_text())
 DATASETS = {name: {"attributes": spec["attributes"]}
             for name, spec in MANIFEST["datasets"].items()}
+
+
+def generalisation_tables():
+    return [dict(path=f"{name}/{spec[side]['file']}", sha256=spec[side]["sha256"])
+            for name, spec in MANIFEST["datasets"].items()
+            for side in ("left", "right", "matches")]
 
 
 def _check(path, digest):
@@ -68,26 +71,17 @@ def _convert(source, target, table, attributes, endpoints=None):
     return keys
 
 
-def _download(directory, name, table):
-    source = MANIFEST["source"]
-    path = directory / table["file"]
-    url = (f"https://raw.githubusercontent.com/{source['repository']}/{source['commit']}/"
-           f"{source['path']}/{name}/{table['file']}")
-    try:
-        with urlopen(url, timeout=120) as response, path.open("wb") as stream:
-            copyfileobj(response, stream)
-    except OSError as error:
-        raise RuntimeError(f"Unable to download {url}: {error}") from error
-    return path
-
-
 def prepare(source_dir, output_dir):
-    """Prepare a fresh directory. Pass None as source_dir to fetch the pinned CSVs."""
+    """Prepare a fresh directory. Pass None to restore the raw CSVs from Zenodo."""
     output_dir = Path(output_dir)
     if output_dir.exists():
         raise FileExistsError(output_dir)
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output_dir.parent) as temp:
+        if source_dir is None:
+            from data import zenodo
+            source_dir = Path(temp) / "raw"
+            zenodo.install_archive("generalisation-tables.zip", generalisation_tables(), source_dir)
         root = Path(temp) / "prepared"
         for name, spec in MANIFEST["datasets"].items():
             directory = root / name
@@ -95,8 +89,7 @@ def prepare(source_dir, output_dir):
             endpoints = []
             for side in ("left", "right", "matches"):
                 table = spec[side]
-                source = (_download(Path(temp), name, table) if source_dir is None
-                          else Path(source_dir) / name / table["file"])
+                source = Path(source_dir) / name / table["file"]
                 ids = _convert(source, directory / f"{side}.csv", table, spec["attributes"],
                                endpoints if side == "matches" else None)
                 if side != "matches":

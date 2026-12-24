@@ -1,9 +1,7 @@
-"""Pack, restore and verify the generalisation embeddings.
+"""Download, unpack and verify the generalisation embeddings from Zenodo.
 
-Use --public for the complete dataset with five model archives, five logs
-and the manifest. The original private dataset links to the F2LLM notebook
-outputs. Each stored array uses its original NPY header, unique rows and a
-row index. The verifier checks the restored bytes against the manifest.
+Each model archive stores NPY headers, unique rows and row indices.
+The verifier checks the restored bytes against the pinned manifest.
 """
 import argparse
 from contextlib import contextmanager
@@ -12,23 +10,16 @@ from pathlib import Path
 import re
 import shutil
 from tempfile import TemporaryDirectory
-from urllib.request import urlopen
-from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
 
 from data import generalisation_vectors as vectors
+from data import zenodo
 from data.encoding import sha256
-from data.generalisation import prepare
 
 
-ARCHIVED = {vectors.E5, vectors.BLOCKER}
-SOURCE = "f2llm-source.json"
 PIN = "generalisation-manifest.json"
 DEFAULT_MANIFEST = Path(__file__).with_name(PIN)
-DEFAULT_TABLES = Path("data/generalisation-inputs/tables")
-PUBLIC_URL = ("https://www.kaggle.com/api/v1/datasets/download/"
-              "michaildarm/zeroerpp-generalisation-embeddings/{}?datasetVersionNumber=1")
 ARCHIVE_HASHES = {
     vectors.E5: "a644d76399a1746803d1f82b36da82a9d4c50f8f08c3c1f92f664c6fab8175be",
     vectors.BLOCKER: "3a4d73cb25caaa2606326f6be93973178815564ec169ac477697ffc79f27f9c3",
@@ -36,15 +27,6 @@ ARCHIVE_HASHES = {
     "codefuse-ai_F2LLM-v2-8B": "9e4952761ee0baccd85d6806182e60f050a8b0ff955b95112b31256b00d1bbcb",
     "codefuse-ai_F2LLM-v2-14B": "b3c2f24b958534e8244d33db74060d0914259044ea0ad02013d4745b6cb16d17",
 }
-
-
-def _linked_models(groups, public):
-    return set() if public else groups.keys() - ARCHIVED
-
-
-def _notebook_source(linked):
-    return dict(kernel="michaildarm/zeroerpp-generalisation-rtx/3",
-                file_pattern="codefuse-ai_F2LLM-v2-", models=sorted(linked))
 
 
 def _read_manifest(path):
@@ -98,27 +80,33 @@ def _verify(root, manifest):
 
 
 def verify(run_dir, manifest=DEFAULT_MANIFEST):
+    """Check all restored arrays and logs against the pinned manifest."""
     _verify(Path(run_dir), _read_manifest(manifest)[0])
+
+
+def public_hashes():
+    """Files shared by the Zenodo deposit and the public replay."""
+    _, groups = _read_manifest(DEFAULT_MANIFEST)
+    hashes = {PIN: sha256(DEFAULT_MANIFEST)}
+    for model, (log, _) in groups.items():
+        hashes[f"{model}.json"] = log["sha256"]
+        hashes[f"{model}.npz"] = ARCHIVE_HASHES[model]
+    return hashes
 
 
 def download(output_dir):
     """Fetch the public release one file at a time, retaining verified downloads."""
     root = Path(output_dir)
     root.mkdir(parents=True, exist_ok=True)
-    _, groups = _read_manifest(DEFAULT_MANIFEST)
-    hashes = {PIN: sha256(DEFAULT_MANIFEST)}
-    for model, (log, _) in groups.items():
-        hashes[f"{model}.json"] = log["sha256"]
-        hashes[f"{model}.npz"] = ARCHIVE_HASHES[model]
-    for name, digest in hashes.items():
+    for name, digest in public_hashes().items():
         path = root / name
         if path.is_file() and sha256(path) == digest:
             continue
-        print(f"Downloading {name}", flush=True)
+        url = zenodo.file_url(name)
+        print(f"Downloading {name} from Zenodo", flush=True)
         with TemporaryDirectory(dir=root) as temp:
             part = Path(temp) / name
-            with urlopen(PUBLIC_URL.format(name), timeout=120) as src, part.open("wb") as dest:
-                shutil.copyfileobj(src, dest, length=8 * 1024 * 1024)
+            zenodo.fetch(url, part)
             if sha256(part) != digest:
                 raise ValueError(f"Public release checksum mismatch: {name}")
             part.replace(path)
@@ -126,47 +114,6 @@ def download(output_dir):
 
 def _pieces(item):
     return [f"{item['sha256']}_{part}.npy" for part in ("header", "values", "index")]
-
-
-def _pack_array(archive, path, item):
-    matrix = np.load(path, mmap_mode="r", allow_pickle=False)
-    if (matrix.dtype != np.float32 or list(matrix.shape) != item["shape"]
-            or matrix.offset + matrix.nbytes != item["bytes"]):
-        raise ValueError(f"Unexpected NPY layout: {path}")
-    header = np.fromfile(path, dtype=np.uint8, count=matrix.offset)
-    # Process the bytes in storage order, preserving even Fortran-order
-    # inputs and distinct float bit patterns. Never round or requantise.
-    rows = matrix.ravel(order="K").reshape(matrix.shape)
-    seen, keep = {}, []
-    index = np.empty(len(rows), dtype=np.int32)
-    for i, row in enumerate(rows):
-        code = seen.setdefault(row.tobytes(), len(seen))
-        if code == len(keep):
-            keep.append(i)
-        index[i] = code
-    del seen
-    for name, array in zip(_pieces(item), (header, rows[keep], index)):
-        with archive.open(name, "w") as stream:
-            np.save(stream, array, allow_pickle=False)
-
-
-def pack(run_dir, output_dir, manifest=DEFAULT_MANIFEST, *, public=False):
-    """Stage a Kaggle dataset from verified embeddings and encoder logs."""
-    root = Path(run_dir)
-    description, groups = _read_manifest(manifest)
-    linked = _linked_models(groups, public)
-    with _fresh(output_dir) as stage:
-        _verify(root, description)
-        shutil.copyfile(manifest, stage / PIN)
-        if linked:
-            (stage / SOURCE).write_text(json.dumps(_notebook_source(linked), indent=2) + "\n")
-        for model, (log, arrays) in groups.items():
-            shutil.copyfile(root / log["path"], stage / f"{model}.json")
-            if model in linked:
-                continue
-            with ZipFile(stage / f"{model}.npz", "x", ZIP_DEFLATED, compresslevel=5) as archive:
-                for item in {a["sha256"]: a for a in arrays}.values():
-                    _pack_array(archive, root / item["path"], item)
 
 
 def _restore_array(archive, target, item):
@@ -184,27 +131,18 @@ def _restore_array(archive, target, item):
             stream.write(values[index[start:start + 1024]])
 
 
-def unpack(source_dir, run_dir, manifest=DEFAULT_MANIFEST, *, public=False,
-           decoder_dir=None, data_dir=DEFAULT_TABLES):
-    """Restore a downloaded or mounted flat dataset to a fresh directory."""
+def unpack(source_dir, run_dir, manifest=DEFAULT_MANIFEST):
+    """Restore the five model archives and logs to a fresh directory."""
     source = Path(source_dir)
     description, groups = _read_manifest(manifest)
     if json.loads((source / PIN).read_text()) != description:
-        raise ValueError("Kaggle manifest differs from the pinned release")
-    linked = _linked_models(groups, public)
-    if linked:
-        if json.loads((source / SOURCE).read_text()) != _notebook_source(linked):
-            raise ValueError("Unexpected F2LLM notebook source")
-        if not decoder_dir:
-            raise ValueError("Supply the F2LLM notebook output with --decoder-dir")
+        raise ValueError("Downloaded manifest differs from the pinned release")
     with _fresh(run_dir) as stage:
         (stage / "evidence").mkdir()
         for model, (log, arrays) in groups.items():
             evidence = source / f"{model}.json"
             if sha256(evidence) != log["sha256"]:
                 raise ValueError(f"Incorrect encoder log for {model}")
-            if model in linked:
-                continue
             shutil.copyfile(evidence, stage / log["path"])
             with np.load(source / f"{model}.npz", allow_pickle=False) as archive:
                 expected = {p for item in arrays for p in _pieces(item)}
@@ -212,62 +150,31 @@ def unpack(source_dir, run_dir, manifest=DEFAULT_MANIFEST, *, public=False,
                     raise ValueError(f"Unexpected archive members for {model}")
                 for item in arrays:
                     _restore_array(archive, stage / item["path"], item)
-        if linked:
-            if not Path(data_dir).exists():
-                prepare(None, data_dir)
-            vectors.run(stage, data_dir, expand=decoder_dir, verify_manifest=manifest)
-        else:
-            _verify(stage, description)
+        _verify(stage, description)
 
 
-def restore(archive, run_dir, manifest=DEFAULT_MANIFEST, *, public=False,
-            decoder_dir=None, data_dir=DEFAULT_TABLES):
-    """Restore a Kaggle dataset ZIP, including the checks used for a mounted dataset."""
-    root = Path(run_dir)
-    if root.exists() or root.is_symlink():
-        raise FileExistsError(root)
-    _, groups = _read_manifest(manifest)
-    linked = _linked_models(groups, public)
-    root.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=root.parent) as temp:
-        # Never pass downloaded paths to extractall. Only the expected
-        # model archives, logs and manifest are written to the staging area.
-        with ZipFile(archive) as bundle:
-            names = {f"{m}.json" for m in groups} | {f"{m}.npz" for m in groups if m not in linked} | {PIN}
-            if linked:
-                names.add(SOURCE)
-            if sorted(bundle.namelist()) != sorted(names):
-                raise ValueError("Unexpected Kaggle dataset filenames")
-            for name in names:
-                with bundle.open(name) as src, (Path(temp) / name).open("xb") as dest:
-                    shutil.copyfileobj(src, dest, length=8 * 1024 * 1024)
-        unpack(temp, root, manifest, public=public, decoder_dir=decoder_dir, data_dir=data_dir)
-
-
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    commands = parser.add_subparsers(required=True)
+    commands = parser.add_subparsers(dest="command", required=True)
     fetch = commands.add_parser("download", help=download.__doc__)
     fetch.add_argument("--output-dir", type=Path, required=True)
-    fetch.set_defaults(action=download)
-    for action in (pack, unpack, verify, restore):
+    for action in (unpack, verify):
         cmd = commands.add_parser(action.__name__, help=action.__doc__)
         cmd.add_argument("--run-dir", type=Path, required=True)
         cmd.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
-        if action is pack:
-            cmd.add_argument("--output-dir", type=Path, required=True)
         if action is unpack:
             cmd.add_argument("--source-dir", type=Path, required=True)
-        if action is restore:
-            cmd.add_argument("--archive", type=Path, required=True)
-        if action in (pack, unpack, restore):
-            mode = cmd.add_mutually_exclusive_group()
-            mode.add_argument("--public", action="store_true", help="Use the complete five-model dataset")
-        if action in (unpack, restore):
-            mode.add_argument("--decoder-dir", type=Path)
-            cmd.add_argument("--data-dir", type=Path, default=DEFAULT_TABLES)
-        cmd.set_defaults(action=action)
-    options = vars(parser.parse_args())
-    action = options.pop("action")
-    action(**options)
-    print(f"{action.__name__} complete")
+            # The README in the Zenodo deposit includes this flag.
+            cmd.add_argument("--public", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    if args.command == "download":
+        download(args.output_dir)
+    elif args.command == "unpack":
+        unpack(args.source_dir, args.run_dir, args.manifest)
+    else:
+        verify(args.run_dir, args.manifest)
+    print(f"{args.command} complete")
+
+
+if __name__ == "__main__":
+    main()

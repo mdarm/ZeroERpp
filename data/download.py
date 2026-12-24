@@ -1,19 +1,13 @@
-"""Download pinned public inputs and check their publication SHA-256 manifest.
+"""Install original benchmark CSVs and embeddings from a versioned Zenodo record.
 
-Raw tables come from an immutable public Git revision. Vectors come from Kaggle
-dataset version 3, with the archive's nested paths normalized to our data tree.
-No feature matrices or candidate sets are downloaded.
+The input manifest retains the historical source paths for provenance.
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
-import shutil
-from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlencode
-from urllib.request import Request, urlopen
-import zipfile
 
+from data import zenodo
 from exp import config
 from exp.protocol import MODELS, select_cells
 
@@ -39,50 +33,12 @@ def _selected(manifest, datasets=None, models=None, scope="all", kind="all"):
                  item["model"] in (records if item["kind"] == "records" else selected_models))]
 
 
-def _download_url(manifest, item):
-    if item["kind"] == "raw":
-        source = manifest["raw_source"]
-        return "https://raw.githubusercontent.com/{}/{}/{}/{}".format(
-            source["repository"], source["commit"], source["path"], item["path"])
-    source = manifest["embeddings_source"]
-    # Kaggle needs an encoded filename segment: literal internal slashes 404.
-    return "https://www.kaggle.com/api/v1/datasets/download/{}/{}?{}".format(
-        source["handle"], quote(item["kaggle_path"], safe=""),
-        urlencode({"datasetVersionNumber": source["version"]}))
-
-
 def _check_file(path, item):
     from data.prepare import sha256_file
     if not path.is_file():
-        raise FileNotFoundError(str(path) + "; run python main_zeroer.py download first")
+        raise FileNotFoundError(f"Missing {path}. Run bash scripts/download.sh first.")
     if path.stat().st_size != item["bytes"] or sha256_file(path) != item["sha256"]:
         raise ValueError("Input checksum mismatch: " + str(path))
-
-
-def _fetch(url, path, item):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = Path(str(path) + ".download")
-    request = Request(url, headers={"User-Agent": "ZeroERpp-publication-replication/1.0"})
-    try:
-        with urlopen(request, timeout=120) as response, temporary.open("wb") as output:
-            shutil.copyfileobj(response, output, length=8 * 1024 * 1024)
-    except (HTTPError, URLError) as error:
-        raise RuntimeError("Public download failed for {} ({}). Sources, file paths and checksums "
-                           "are listed in data/input-manifest.json."
-                           .format(item["path"], error)) from error
-    # Kaggle may return an individual payload or a single-file zip.
-    if zipfile.is_zipfile(temporary):
-        extracted = Path(str(path) + ".part")
-        with zipfile.ZipFile(temporary) as archive:
-            members = [name for name in archive.namelist() if not name.endswith("/")]
-            if len(members) != 1 or Path(members[0]).name != path.name:
-                raise ValueError("Unexpected download archive members for " + str(path))
-            with archive.open(members[0]) as source, extracted.open("wb") as output:
-                shutil.copyfileobj(source, output, length=8 * 1024 * 1024)
-        temporary.unlink()
-        temporary = extracted
-    _check_file(temporary, item)
-    temporary.replace(path)
 
 
 def download_data(datasets=None, models=None, scope="all", kind="all", data_root=None):
@@ -90,15 +46,21 @@ def download_data(datasets=None, models=None, scope="all", kind="all", data_root
     manifest = _manifest()
     root = Path(data_root or config.BENCH_DIR)
     items = _selected(manifest, datasets, models, scope, kind)
-    pending = sum(item["bytes"] for item in items if not (root / item["path"]).exists())
-    print("Checking {} input files; {:.2f} GB to download".format(len(items), pending / 1e9), flush=True)
+    missing = set()
     for item in items:
         path = root / item["path"]
         if path.exists():
             _check_file(path, item)
-            continue
-        print("Downloading " + item["path"], flush=True)
-        _fetch(_download_url(manifest, item), path, item)
+        else:
+            missing.add(item["path"])
+    groups = zenodo.original_archives(manifest["files"])
+    pending = {name: entries for name, entries in groups.items()
+               if any(item["path"] in missing for item in entries)}
+    size = sum(item["bytes"] for entries in pending.values() for item in entries)
+    print(f"{len(items)} inputs, {len(pending)} Zenodo archives to fetch "
+          f"({size / 1e9:.2f} GB before ZIP headers)", flush=True)
+    for name, entries in pending.items():
+        zenodo.install_archive(name, entries, root, missing)
     return {"files": len(items), "data_root": str(root), "verified": True}
 
 

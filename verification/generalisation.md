@@ -1,8 +1,8 @@
 # Reproduce the generalisation experiments
 
-Run from the repository root with Docker and Make. The CPU replay downloads
-[ZeroER++ Generalisation Embeddings v1](https://www.kaggle.com/datasets/michaildarm/zeroerpp-generalisation-embeddings/versions/1)
-without a Kaggle account, CLI or private notebook access.
+Run from the repository root with Docker and Make. The CPU replay uses the
+[Zenodo dataset](https://doi.org/10.5281/zenodo.25582807) and downloads
+the tables and embeddings without credentials.
 
 ```bash
 make init
@@ -14,7 +14,9 @@ checks five NumPy archives, five encoder logs and the manifest (8.50 GB)
 under `downloads/generalisation-v1/`. It restores 258 float32 arrays and
 the logs (31.89 GB) under `data/generalisation-inputs/vectors/` and verifies
 their SHA-256 checksums against the [repository manifest](../data/generalisation-manifest.json).
-The replay also checks or downloads 217 original inputs (21.45 GB).
+The replay prepares the 15 source CSVs from `generalisation-tables.zip`
+under `data/generalisation-inputs/tables/` and checks or downloads 217
+original inputs (21.45 GB). All downloads use the same public Zenodo version.
 If a download times out, rerun `make generalisation` to reuse completed files.
 
 To restore only the new embeddings, run `make data/generalisation-inputs/vectors`
@@ -81,7 +83,7 @@ To regenerate the embeddings, first prepare the source tables in a fresh directo
 python3 -m data.generalisation --download --output-dir downloads/tables
 ```
 
-The [encoding notebook](../scripts/encoding/source/generalisation.ipynb)
+The [encoding notebook](../notebooks/generalisation.ipynb)
 expects the ten catalog CSVs in a flat `zeroerpp-generalisation-inputs` mount.
 For example, copy `downloads/tables/D5/left.csv` as `D5_left.csv`. Adjust
 `mount()` and `checkpoint()` for your Kaggle inputs. Use the default selection

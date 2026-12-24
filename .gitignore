@@ -10,6 +10,7 @@ __pycache__/
 !.env.example
 .kaggle/
 kaggle.json
+.zenodo/
 /.idea/
 /.vscode/
 /AGENTS.md
@@ -35,17 +36,14 @@ kaggle.json
 *.log
 *.zip
 
-# Keep the encoding notebooks. The original Kaggle fit setup stays local.
-/scripts/generalisation-fit.ipynb
-/scripts/generalisation_inputs.py
-/scripts/kaggle-inputs.json
-/scripts/encoding/source/*
-!/scripts/encoding/source/gpu-heavy-final.ipynb
-!/scripts/encoding/source/small-llm-encoding.ipynb
-!/scripts/encoding/source/record-timings.ipynb
-!/scripts/encoding/source/generalisation.ipynb
-/scripts/primary.sh
-/scripts/sensitivity.sh
+# Replication entry points and original encoding notebooks
+/scripts/*
+!/scripts/*.sh
+/notebooks/*
+!/notebooks/gpu-heavy-final.ipynb
+!/notebooks/small-llm-encoding.ipynb
+!/notebooks/record-timings.ipynb
+!/notebooks/generalisation.ipynb
 /data/search-reference-provenance.json
 
 # Verification inputs and replay instructions

@@ -18,18 +18,16 @@ reviewer-example:
 	$(MAKE) --no-print-directory run_module module="bash scripts/reviewer_example.sh"
 
 download:
-	$(MAKE) --no-print-directory run_module module="python -m main_zeroer download"
+	$(MAKE) --no-print-directory run_module module="bash scripts/download.sh"
 
 reproduce:
 	$(MAKE) --no-print-directory run_module module="bash scripts/reproduce.sh"
 
 record-timings:
-	$(MAKE) --no-print-directory run_module module="python -m utils.record_timings --evidence-only"
+	$(MAKE) --no-print-directory run_module module="bash scripts/record_timings.sh"
 
 data/generalisation-inputs/vectors:
-	$(MAKE) --no-print-directory run_module module="python -m data.generalisation_release download --output-dir downloads/generalisation-v1"
-	$(MAKE) --no-print-directory run_module module="python -m data.generalisation_release unpack --public \
-		--source-dir downloads/generalisation-v1 --run-dir $@"
+	$(MAKE) --no-print-directory run_module module="bash scripts/download_generalisation.sh"
 
 generalisation:
 	$(MAKE) --no-print-directory run_module module="bash scripts/generalisation.sh"

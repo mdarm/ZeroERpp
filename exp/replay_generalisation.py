@@ -55,7 +55,7 @@ def replay(run_dir, output_dir, data_dir, original_dir, download_original, requi
     if download_vectors and not run_dir.exists():
         cache = Path("downloads/generalisation-v1")
         download(cache)
-        unpack(cache, run_dir, public=True)
+        unpack(cache, run_dir)
     if not data_dir.exists():
         prepare(None, data_dir)
     verify_vectors(run_dir, data_dir, verify_manifest=DEFAULT_MANIFEST)

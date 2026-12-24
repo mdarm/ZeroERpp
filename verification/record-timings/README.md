@@ -7,26 +7,23 @@ each pair. No GPU or Kaggle access is required for this step.
 
 ## Regenerate and compare vectors
 
-The [timing notebook](../../scripts/encoding/source/record-timings.ipynb)
+The [timing notebook](../../notebooks/record-timings.ipynb)
 defines the catalog and checkpoint paths for all ten decoders.
-The [recorded run](https://www.kaggle.com/code/michaildarm/zeroerpp-record-timings-rtx)
-used version 3 on an RTX PRO 6000. Each call includes tokenisation, inference,
+The [recorded run](evidence/) used notebook version 3 on an RTX PRO 6000.
+Each call includes tokenisation, inference,
 normalisation and transfer to the CPU. Loading, warm-up, validation and
 saving are excluded. The final repetition supplies the comparison vectors.
 
 Place the notebook's `evidence/` and `embeddings/` under
-`downloads/record-timings/`. With access to the private run, download them
-directly using the Kaggle CLI.
-
-```bash
-kaggle kernels output michaildarm/zeroerpp-record-timings-rtx/3 -p downloads/record-timings --page-size 100
-```
+`downloads/record-timings/`. The Zenodo data record contains the original
+vectors and timing logs. A new vector comparison requires the regenerated
+outputs of the timing notebook.
 
 Check that `run-status.json` reports no failures. This command checks or
 downloads the 100 published record arrays (11.71 GB) and compares both sets.
 
 ```bash
-make run_module module="python -m utils.record_timings --run-dir downloads/record-timings --data-dir data/benchmarks --download-original --output-dir results/record-timings"
+make run_module module="bash scripts/record_timings.sh --run-dir downloads/record-timings --data-dir data/benchmarks --download-original --output-dir results/record-timings"
 ```
 
 See `results/record-timings/summary.json` for hashes and execution details.

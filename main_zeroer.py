@@ -278,7 +278,10 @@ def main(argv=None):
         return 0
     if args.command == "download":
         from data.download import download_data
-        download_data(datasets=design["datasets"], models=design["models"], scope=args.scope, kind=args.kind)
+        try:
+            download_data(datasets=design["datasets"], models=design["models"], scope=args.scope, kind=args.kind)
+        except (ValueError, RuntimeError) as error:
+            parser.exit(1, f"{error}\n")
     elif args.command == "verify-data":
         from data.download import verify_data
         result = verify_data(datasets=design["datasets"], models=design["models"], scope=args.scope,

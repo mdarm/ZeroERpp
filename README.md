@@ -80,11 +80,19 @@ Unpinned historical checkpoints can yield different vectors.
 
 ## Infrastructure
 
-- AWS EC2 `g5.4xlarge` (original experiments) — 16 vCPUs, 64 GB RAM,
-  NVIDIA A10G GPU with 24 GB VRAM, Ubuntu 20.04.6 LTS.
-- AWS EC2 `r6i.8xlarge` (original experiments) — 32 vCPUs, 256 GB RAM,
-  Ubuntu 20.04.6 LTS.
 - KVM virtual machine (embedding creation) — AMD EPYC 9B45 (48 vCPUs),
   181 GB RAM, NVIDIA RTX PRO 6000 Blackwell GPU with 96 GB VRAM.
 - Lenovo ThinkPad T16 Gen 3 (original CPU replay) — Intel Core
   Ultra 5 135U (12 cores, 14 threads), 32 GB RAM, Ubuntu 22.04.5 LTS.
+
+## To-do
+
+- [x] Publish the raw datasets, embeddings and timing logs on
+  [Zenodo](https://doi.org/10.5281/zenodo.25582807).
+- [ ] Compare F1 and runtime for 35 versus 525 fits of fixed beta at width 8
+  on the same 6,607 queries.
+- [ ] Test whether conflicting model codes help reject false links and
+  KaLM agreement helps recover correct links.
+- [ ] Use film credits to replace one of the ten candidates per query on D10.
+  Count correct links gained and lost after matching.
+- [ ] Explain beta architecture to George.

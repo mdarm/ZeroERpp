@@ -16,13 +16,15 @@ from data.benchmarks import DATASETS as ORIGINAL
 from data.download import MANIFEST as ORIGINAL_MANIFEST
 from data.encoding import sha256
 from data.generalisation import DATASETS as TARGET, MANIFEST
-from exp.generalisation import BLOCKER, EM, IDS, K, KALM_CUTOFF, LLR_CUTOFF, MATCHERS
+from exp.generalisation import (BLOCKER, EM, IDS, K, KALM_CUTOFF, LLR_CUTOFF,
+                                MAGELLAN, MAGELLAN_EM, MATCHERS)
 
 
 KEY = ["model", "score", "cutoff"]
 KPIS = ["precision", "recall", "f1"]
 SHARED = ("D5", "D6", "D7")
-RULES = {(BLOCKER, "record_cos"): (KALM_CUTOFF, "record_keep")}
+MAGELLAN_RULE = {(MAGELLAN, "legacy_posterior"): (None, "keep")}
+RULES = {(BLOCKER, "record_cos"): (KALM_CUTOFF, "record_keep"), **MAGELLAN_RULE}
 for model in MATCHERS:
     RULES[model, "llr"] = (LLR_CUTOFF, "llr_keep")
     RULES[model, "record_cos"] = (None, "record_keep")
@@ -78,7 +80,7 @@ def _greedy(scores, eligible, positions, cutoff):
     return keep
 
 
-def _audit_dataset(run_dir, data_dir, name, original, rows):
+def _audit_dataset(run_dir, data_dir, name, original, rows, models):
     tables, gold = _read_inputs(data_dir, name, original)
     path = run_dir / "candidates" / f"{name}.csv"
     ids = pd.read_csv(path, dtype=str, keep_default_na=False)
@@ -94,20 +96,28 @@ def _audit_dataset(run_dir, data_dir, name, original, rows):
                   candidates=len(ids), candidate_sha256=sha256(path), n_gold=total,
                   gold_in_candidates=hits, blocked_out=total-hits, PC=hits/total,
                   PQ=hits/len(ids), RR=1-len(ids)/(n*m))
-    for model in (BLOCKER, *MATCHERS):
+    for model in models:
         scores = pd.read_parquet(run_dir / "scores" / f"{name}__{model}.parquet")
         label = f"{name} {model}"
         if not np.array_equal(ids.to_numpy(), scores[IDS].to_numpy()):
             raise ValueError(f"{label}: score IDs differ from candidates")
-        if model != BLOCKER:
+        if model == MAGELLAN:
+            posterior = scores["legacy_posterior"]
+            if posterior.dtype.kind != "f" or not posterior.between(0., 1.).all():
+                raise ValueError(f"{label}: invalid legacy posterior")
+            # B-code fills missing features with zero. Every pair can be assigned.
+            eligible = {"legacy_posterior": np.ones(len(ids), dtype=bool)}
+        else:
+            eligible = {"record_cos": scores.record_present.to_numpy()}
+        if model in MATCHERS:
             if not np.array_equal(scores.eligible, scores.n_blocks > 0):
                 raise ValueError(f"{label}: inconsistent eligibility")
             if not scores.p_match.between(0., 1.).all():
                 raise ValueError(f"{label}: invalid posterior")
-        for score in (["record_cos"] if model == BLOCKER else ["record_cos", "llr"]):
+            eligible["llr"] = scores.eligible.to_numpy()
+        for score, active in eligible.items():
             cutoff, mask = RULES[model, score]
-            eligible = scores.eligible if score == "llr" else scores.record_present
-            keep = _greedy(scores[score].to_numpy(), eligible.to_numpy(), positions, cutoff)
+            keep = _greedy(scores[score].to_numpy(), active, positions, cutoff)
             if scores[mask].dtype != bool or not np.array_equal(keep, scores[mask]):
                 raise ValueError(f"{label}: inconsistent {mask} predictions")
             tp, count = int(truth[keep].sum()), int(keep.sum())
@@ -118,6 +128,8 @@ def _audit_dataset(run_dir, data_dir, name, original, rows):
 
 def _same_table(actual, expected, keys, label):
     def ordered(frame):
+        # A Magellan-only cutoff column is entirely null in JSON and NaN in CSV.
+        frame = frame.astype({"cutoff": float})
         return frame.set_index(keys).sort_index().sort_index(axis=1)
     try:
         pd.testing.assert_frame_equal(ordered(actual), ordered(expected), check_dtype=False,
@@ -127,25 +139,36 @@ def _same_table(actual, expected, keys, label):
 
 
 def verify(run_dir, data_dir, *, original=False):
-    """Require the full grid of 20 fits, 20 cosine controls and five KaLM controls."""
+    """Require either the full comparison or the five Magellan fits on their own."""
     run_dir = Path(run_dir)
     report = json.loads((run_dir / "report.json").read_text())
     datasets = ORIGINAL if original else TARGET
     attributes = {d: s["attributes"] for d, s in datasets.items()}
-    _check(report, dict(blocker=BLOCKER, query="smaller", k=K, matchers=list(MATCHERS),
-                        em=EM, missing="ignore", attributes=attributes), "protocol")
+    only = report.get("magellan_only")
+    if not isinstance(only, bool):
+        raise ValueError("Expected a Boolean magellan_only flag")
+    rules = MAGELLAN_RULE if only else RULES
+    _check(report, dict(blocker=BLOCKER, query="smaller", k=K, attributes=attributes,
+                        matchers=[] if only else list(MATCHERS), magellan_em=MAGELLAN_EM,
+                        em=None if only else EM, missing=None if only else "ignore"), "protocol")
     rows = {(r["dataset"], r["model"], r["score"]): r for r in report["metrics"]}
     if len(rows) != len(report["metrics"]) or set(rows) != {
-            (d, m, s) for d in datasets for m, s in RULES}:
+            (d, m, s) for d in datasets for m, s in rules}:
         raise ValueError("Missing, duplicate or unexpected decisions")
     for (name, model, score), row in rows.items():
-        cutoff, mask = RULES[model, score]
+        cutoff, mask = rules[model, score]
         _check(row, dict(decoder="greedy", cutoff=cutoff, mask=mask), f"{name} {model}")
+        if model == MAGELLAN:
+            n_iter = row.get("n_iter")
+            if (not isinstance(row.get("converged"), bool) or type(n_iter) is not int
+                    or not 1 <= n_iter <= MAGELLAN_EM["max_iter"]):
+                raise ValueError(f"{name} {model}: invalid EM diagnostics")
     if not original and not data_dir:
         raise ValueError("Target audit requires the prepared tables")
     if data_dir:
+        models = (MAGELLAN,) if only else (BLOCKER, *MATCHERS, MAGELLAN)
         for name in datasets:
-            _audit_dataset(run_dir, Path(data_dir), name, original, rows)
+            _audit_dataset(run_dir, Path(data_dir), name, original, rows, models)
 
     metrics = pd.DataFrame(report["metrics"])
     macro = metrics.groupby(KEY, dropna=False, as_index=False)[KPIS].mean()
@@ -169,7 +192,7 @@ def run(output_dir, data_dir, original=None, target=None, original_data_dir=None
         means[label] = by_rule[KPIS].mean()
         frame["f1_macro_contribution"] = frame.f1 / frame.dataset.nunique()
         blocking = frame.drop_duplicates("dataset")
-        fits = frame[frame.score == "llr"]
+        fits = frame[frame.score.isin(["llr", "legacy_posterior"])]
         summary["runs"][label] = dict(report_sha256=sha256(Path(path) / "report.json"),
             predictions_replayed=bool(inputs), decisions=len(frame), fits=len(fits),
             unconverged=fits.loc[fits.converged.eq(False), ["dataset", "model"]].to_dict("records"),
@@ -184,6 +207,8 @@ def run(output_dir, data_dir, original=None, target=None, original_data_dir=None
             means["grouped_target"] = grouped.groupby(level=[0, 1, 2], dropna=False).mean()
         tables.append(frame.assign(cohort=label))
     if original and target:
+        if len(means["original"]) != len(means["target"]):
+            raise ValueError("Cannot compare full and Magellan-only runs")
         means["target_minus_original"] = means["target"] - means["original"]
     comparison = pd.concat([frame.add_prefix(label + "_") for label, frame in means.items()],
                            axis=1).reset_index()

@@ -1,8 +1,8 @@
-"""Fit the four fixed ZeroER++ rules on shared KaLM candidates.
+"""Fit the four fixed ZeroER++ rules and Magellan + ZeroER on shared KaLM candidates.
 
 Run this module on the new benchmarks, or with --original for a comparable
 replay. Only the evaluation pass opens matches.csv, after all predictions
-have been written. No search studies or graph dependencies are needed.
+have been written. No search studies are run.
 """
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import platform
+from tempfile import TemporaryFile
 from time import perf_counter
 
 import faiss
@@ -19,8 +20,13 @@ import pandas as pd
 import scipy
 import sklearn
 
+from data.benchmarks import DROP_GROUPS
 from data.features.panels import PanelTransform
+from data.features.strings import build_zeroer_features
+from data.reference import PREP, load_reference_tables
+from exp.baselines import BASELINES
 from exp.config import MODEL as BLOCKER
+from models.matcher import ZeroERMatcher
 from models.zeroer import ZeroerModel
 from utils.decisions import decode
 
@@ -33,6 +39,8 @@ KALM_CUTOFF = .8
 EM = dict(c_bay=0., init_statistic="sum", init_threshold=.5, max_iter=200,
           tol=1e-5, pi_M=None, hard=False, run_trans=False)
 IDS = ["ltable_id", "rtable_id"]
+MAGELLAN = "Magellan"
+MAGELLAN_EM = BASELINES["B-code"]
 
 
 def _tables(directory):
@@ -133,23 +141,92 @@ def _fit(model, attributes, values, masks):
                         n_iter=fitted.n_iter, converged=bool(fitted.converged), pi=scores["pi"])
 
 
-def _predict(data_dir, output, vectors, name, attributes):
+def _magellan(data_dir, name, pairs, workers):
+    """Reproduce B-code on the shared pairs, retaining the last E-step posterior."""
+    start = perf_counter()
+    if name in PREP:
+        left, right = load_reference_tables(name, data_dir)
+    else:
+        # The target CSVs already contain just the aligned fields and IDs.
+        left, right = [pd.read_csv(data_dir / name / f"{side}.csv") for side in ("left", "right")]
+    attrs = [a for a in left if a != "id" and a in right and a not in DROP_GROUPS.get(name, ())]
+    entities = pd.concat([left[attrs].astype(object), right[attrs].astype(object)], ignore_index=True)
+    positions = pairs + [0, len(left)]
+    prep = perf_counter() - start
+    start = perf_counter()
+    features = build_zeroer_features(positions, entities, attrs, dataset_limit=len(left),
+                                     drop_zero_variance=False, n_jobs=workers, fast_grams=True)
+    feature_seconds = perf_counter() - start
+    start = perf_counter()
+    # Match the original preparation and loading precision before dropping constants.
+    with TemporaryFile() as temp:
+        features.to_csv(temp, index=False)
+        temp.seek(0)
+        features = pd.read_csv(temp)
+    if len(features) != len(pairs) or not np.isfinite(features.to_numpy()).all():
+        raise ValueError(f"{name}: invalid Magellan features")
+    features = features.loc[:, features.nunique() > 1]
+    prep += perf_counter() - start
+    start = perf_counter()
+    matcher = ZeroERMatcher(**MAGELLAN_EM)
+    matcher.match_pairs(positions, features)
+    fit_seconds = perf_counter() - start
+    return matcher.posteriors, dict(preprocessing_seconds=prep, similarity_seconds=feature_seconds,
+                                   fit_seconds=fit_seconds, n_features=len(features.columns),
+                                   n_iter=int(matcher.model.n_iter), converged=bool(matcher.model.converged),
+                                   pi=float(matcher.model.pi_M))
+
+
+def _saved_pairs(path, tables):
+    """Read an earlier run's ordered candidates without accessing vectors or labels."""
+    ids = pd.read_csv(path, dtype=str, keep_default_na=False)
+    side = int(len(tables[0]) > len(tables[1]))
+    if list(ids) != IDS or ids.duplicated().any():
+        raise ValueError(f"Invalid candidate IDs in {path}")
+    pairs = np.column_stack([pd.Index(t).get_indexer(ids[c]) for t, c in zip(tables, IDS)])
+    if (pairs.min(initial=0) < 0 or
+            not np.array_equal(pairs[:, side], np.repeat(np.arange(len(tables[side])), K))):
+        raise ValueError(f"Expected ordered top-{K} candidates in {path}")
+    return ("left", "right")[side], pairs
+
+
+def _predict(data_dir, output, vectors, name, attributes, workers, candidate_dir, magellan_only):
     if (len(set(attributes)) != len(attributes) or "record" in attributes
             or any(not attr or "_" in attr for attr in attributes)):
         raise ValueError("Expected distinct attribute block names without underscores")
     tables = _tables(data_dir / name)
     sizes = [len(t) for t in tables]
     start = perf_counter()
-    blocker = _vectors(vectors, name, BLOCKER, None, sizes)
-    side, pairs, search_start = _block(blocker)
-    search_seconds = perf_counter() - search_start
+    if candidate_dir is None:
+        blocker = _vectors(vectors, name, BLOCKER, None, sizes)
+        side, pairs, search_start = _block(blocker)
+        loading, search_seconds = search_start - start, perf_counter() - search_start
+    else:
+        side, pairs = _saved_pairs(Path(candidate_dir) / f"{name}.csv", tables)
+        loading = search_seconds = 0.
     ids = pd.DataFrame({key: table[rows] for key, table, rows in zip(IDS, tables, pairs.T)})
     path = output / "candidates" / f"{name}.csv"
     ids.to_csv(path, index=False)
     evidence = dict(dataset=name, side=side, k=K, n_left=sizes[0], n_right=sizes[1],
                     candidates=len(ids), candidate_sha256=sha256(path.read_bytes()).hexdigest(),
-                    blocker_loading_seconds=search_start - start,
+                    blocker_loading_seconds=loading,
                     search_seconds=search_seconds, decisions=[])
+
+    print(f"{name} {MAGELLAN} | {side} k={K} | {len(ids)} candidates", flush=True)
+    posterior, stats = _magellan(data_dir, name, pairs, workers)
+    if not np.isfinite(posterior).all() or np.any((posterior < 0) | (posterior > 1)):
+        raise ValueError(f"{name}: invalid Magellan posterior")
+    start = perf_counter()
+    keep = decode(pairs, posterior, "greedy", None)
+    elapsed = perf_counter() - start
+    ids.assign(legacy_posterior=posterior, keep=keep).to_parquet(
+        output / "scores" / f"{name}__{MAGELLAN}.parquet", index=False)
+    matching = elapsed + sum(stats.get(k, 0.) for k in (
+        "preprocessing_seconds", "similarity_seconds", "fit_seconds"))
+    evidence["decisions"].append(dict(model=MAGELLAN, score="legacy_posterior", cutoff=None,
+        mask="keep", decoder="greedy", decode_seconds=elapsed, matching_seconds=matching, **stats))
+    if magellan_only:
+        return evidence
 
     for model in (BLOCKER, *MATCHERS):
         print(f"{name} {model} | {side} k={K} | {len(ids)} candidates", flush=True)
@@ -214,17 +291,21 @@ def _evaluate(data_dir, output, evidence):
                    precision=tp/n if n else 0., recall=tp/total, f1=2*tp/(n+total))
 
 
-def run(data_dir, output_dir, datasets, *, embedding_dir=None):
+def run(data_dir, output_dir, datasets, *, embedding_dir=None, workers=1,
+        magellan_only=False, candidate_dir=None):
     """Run all fits before evaluation. Input vectors follow data.encoding naming."""
     root, output = Path(data_dir), Path(output_dir)
     vectors = Path(embedding_dir) if embedding_dir else root / "embeddings"
     if not datasets:
         raise ValueError("Select at least one dataset")
+    if workers < 1:
+        raise ValueError("Use at least one feature worker")
     (output / "candidates").mkdir(parents=True)
     (output / "scores").mkdir()
     attributes = {name: list(spec["attributes"] if isinstance(spec, dict) else spec)
                   for name, spec in datasets.items()}
-    predictions = [_predict(root, output, vectors, name, attrs)
+    only = magellan_only or candidate_dir is not None
+    predictions = [_predict(root, output, vectors, name, attrs, workers, candidate_dir, only)
                    for name, attrs in attributes.items()]
     rows = [row for item in predictions for row in _evaluate(root, output, item)]
     metrics = pd.DataFrame(rows)
@@ -235,10 +316,11 @@ def run(data_dir, output_dir, datasets, *, embedding_dir=None):
     environment = dict(python=platform.python_version(), numpy=np.__version__, pandas=pd.__version__,
                        faiss=faiss.__version__, scipy=scipy.__version__, sklearn=sklearn.__version__,
                        faiss_threads=faiss.omp_get_max_threads())
-    report = dict(blocker=BLOCKER, k=K, query="smaller", em=EM, missing="ignore",
+    report = dict(blocker=BLOCKER, k=K, query="smaller", em=None if only else EM,
+                  missing=None if only else "ignore", magellan_only=only, magellan_em=MAGELLAN_EM,
                   source_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
                   environment=environment,
-                  matchers=MATCHERS, attributes=attributes, metrics=rows,
+                  matchers=[] if only else MATCHERS, attributes=attributes, metrics=rows,
                   macro=json.loads(means.to_json(orient="records", double_precision=15)))
     (output / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     return report

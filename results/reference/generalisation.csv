@@ -89,3 +89,13 @@ target,D10,codefuse-ai_F2LLM-v2-14B,record_cos,right,10,231820,3640a87f9a844eb78
 target,D10,codefuse-ai_F2LLM-v2-14B,llr,right,10,231820,3640a87f9a844eb7810e87dd76ccd04ddf61464a4f0a1b1dfac620a0ae0eaca1,14260,22863,greedy,-5.0,15862,12910,2952,9953,111.0,True
 target,D10,codefuse-ai_F2LLM-v2-8B,record_cos,right,10,231820,3640a87f9a844eb7810e87dd76ccd04ddf61464a4f0a1b1dfac620a0ae0eaca1,14260,22863,greedy,,19043,12757,6286,10106,,
 target,D10,codefuse-ai_F2LLM-v2-8B,llr,right,10,231820,3640a87f9a844eb7810e87dd76ccd04ddf61464a4f0a1b1dfac620a0ae0eaca1,14260,22863,greedy,-5.0,16940,11733,5207,11130,200.0,False
+original,fodors_zagats,Magellan,legacy_posterior,right,10,3310,61ff75c54755c18399c4d56dda3503206336b29ddd4a160046ccfc9425df9a27,112,112,greedy,,309,112,197,0,21.0,True
+original,dblp_acm,Magellan,legacy_posterior,right,10,22940,96b3a9ace54f7c0b2469fc8cf5d304b93f4e566633c459893f27a963677378ac,2223,2224,greedy,,2266,2207,59,17,35.0,True
+original,dblp_scholar,Magellan,legacy_posterior,left,10,26160,2752203f59a96bc774ab71038ba14a03fcec04b565e8b943652e226e754020c6,5219,5347,greedy,,2590,2338,252,3009,40.0,False
+original,abt_buy,Magellan,legacy_posterior,left,10,10810,244a3bcb243450f0f65dea107e59fa6934161b7aa15f294a9b038ab20c774ddc,1087,1097,greedy,,984,565,419,532,40.0,False
+original,amazon_googleproducts,Magellan,legacy_posterior,left,10,13630,f0040ee2eae7c7faa9ef8cac3a1c1acf3fe6e9a2f2c0b363c87e502cf306ebb9,1285,1300,greedy,,1361,803,558,497,20.0,True
+target,D5,Magellan,legacy_posterior,left,10,51180,0e099a846d359b0305552e72d87b0e7950956c4e044b83bb816d126c6507349d,1967,1968,greedy,,3691,91,3600,1877,18.0,True
+target,D6,Magellan,legacy_posterior,left,10,51180,b4c5d5a72af3b6bce843e617721720fb3afdcf1d7072e61444db15cda116bbbf,1061,1072,greedy,,4031,215,3816,857,22.0,True
+target,D7,Magellan,legacy_posterior,left,10,60560,4d7e0c281d2b3aa8ebdb504df65d77fdab602a9f81240430abe7fae545e7eb39,1074,1095,greedy,,4419,155,4264,940,25.0,True
+target,D8,Magellan,legacy_posterior,left,10,25540,592f71d9ae62b43f6cf90a2cf3912b45e8d58999e7541e90b9aeb88fe6939e1e,850,853,greedy,,2480,726,1754,127,27.0,True
+target,D10,Magellan,legacy_posterior,right,10,231820,3640a87f9a844eb7810e87dd76ccd04ddf61464a4f0a1b1dfac620a0ae0eaca1,14260,22863,greedy,,19014,757,18257,22106,40.0,False

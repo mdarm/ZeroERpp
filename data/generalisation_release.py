@@ -70,35 +70,43 @@ def _fresh(directory):
         stage.rename(path)
 
 
-def _verify(root, manifest):
-    if vectors._inventory(root) != {item["path"] for item in manifest["files"]}:
+def _verify(root, groups, *, allow_extra=False):
+    files = [item for log, arrays in groups.values() for item in (log, *arrays)]
+    expected = {item["path"] for item in files}
+    found = vectors._inventory(root)
+    if expected - found or (not allow_extra and found - expected):
         raise ValueError("Missing or unexpected release files")
-    for item in manifest["files"]:
+    for item in files:
         path = root / item["path"]
         if path.stat().st_size != item["bytes"] or sha256(path) != item["sha256"]:
             raise ValueError(f"Release checksum mismatch: {path}")
 
 
-def verify(run_dir, manifest=DEFAULT_MANIFEST):
-    """Check all restored arrays and logs against the pinned manifest."""
-    _verify(Path(run_dir), _read_manifest(manifest)[0])
+def verify(run_dir, manifest=DEFAULT_MANIFEST, *, blocker_only=False):
+    """Check restored arrays and logs, optionally reusing KaLM from a full release."""
+    _, groups = _read_manifest(manifest)
+    if blocker_only:
+        groups = {vectors.BLOCKER: groups[vectors.BLOCKER]}
+    _verify(Path(run_dir), groups, allow_extra=blocker_only)
 
 
-def public_hashes():
+def public_hashes(*, blocker_only=False):
     """Files shared by the Zenodo deposit and the public replay."""
     _, groups = _read_manifest(DEFAULT_MANIFEST)
     hashes = {PIN: sha256(DEFAULT_MANIFEST)}
     for model, (log, _) in groups.items():
+        if blocker_only and model != vectors.BLOCKER:
+            continue
         hashes[f"{model}.json"] = log["sha256"]
         hashes[f"{model}.npz"] = ARCHIVE_HASHES[model]
     return hashes
 
 
-def download(output_dir):
+def download(output_dir, *, blocker_only=False):
     """Fetch the public release one file at a time, retaining verified downloads."""
     root = Path(output_dir)
     root.mkdir(parents=True, exist_ok=True)
-    for name, digest in public_hashes().items():
+    for name, digest in public_hashes(blocker_only=blocker_only).items():
         path = root / name
         if path.is_file() and sha256(path) == digest:
             continue
@@ -131,12 +139,14 @@ def _restore_array(archive, target, item):
             stream.write(values[index[start:start + 1024]])
 
 
-def unpack(source_dir, run_dir, manifest=DEFAULT_MANIFEST):
-    """Restore the five model archives and logs to a fresh directory."""
+def unpack(source_dir, run_dir, manifest=DEFAULT_MANIFEST, *, blocker_only=False):
+    """Restore model archives and logs to a fresh directory."""
     source = Path(source_dir)
     description, groups = _read_manifest(manifest)
     if json.loads((source / PIN).read_text()) != description:
         raise ValueError("Downloaded manifest differs from the pinned release")
+    if blocker_only:
+        groups = {vectors.BLOCKER: groups[vectors.BLOCKER]}
     with _fresh(run_dir) as stage:
         (stage / "evidence").mkdir()
         for model, (log, arrays) in groups.items():
@@ -150,7 +160,7 @@ def unpack(source_dir, run_dir, manifest=DEFAULT_MANIFEST):
                     raise ValueError(f"Unexpected archive members for {model}")
                 for item in arrays:
                     _restore_array(archive, stage / item["path"], item)
-        _verify(stage, description)
+        _verify(stage, groups)
 
 
 def main(argv=None):

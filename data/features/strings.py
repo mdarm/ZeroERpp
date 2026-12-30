@@ -174,15 +174,56 @@ def _to_str(v):
     return v if isinstance(v, str) else str(v)  # gh.convert_to_str_unicode
 
 
-def _compute(sim, tok_key, raw_l, raw_r, null, strs_l, strs_r, toks):
+# The default Monge-Elkan comparator is Jaro-Winkler. Use its own float
+# precision for the possible positional matches in padded 2- and 3-grams.
+_GRAM_SCORES = {
+    'qgm_2': tuple(_JW.get_raw_score('ab', s) for s in ('ab', 'ax', 'xb', 'xy')),
+    'qgm_3': tuple(_JW.get_raw_score('abc', s)
+                   for s in ('abc', 'abx', 'axc', 'xbc', 'axy', 'xby', 'xyz')),
+}
+
+
+def _gram_monge(left, right):
+    """Average each left gram's best Jaro-Winkler score in the right bag."""
+    if not left or not right:
+        return _TOKEN_MEASURES['monge_elkan'].get_raw_score(left, right)
+    # Jaro's search radius is zero for both widths, so only equal positions
+    # can match. Check by decreasing match count, then by prefix length.
+    # Right duplicates cannot change a maximum. Preserve all left terms and
+    # the library's sequential sum to reproduce its floating-point result.
+    full = set(right)
+    first, second, *rest = map(set, zip(*full))
+    total = 0.0
+    if len(left[0]) == 2:
+        both, a, b, none = _GRAM_SCORES['qgm_2']
+        for s in left:
+            total += (both if s in full else a if s[0] in first else
+                      b if s[1] in second else none)
+    else:
+        abc, ab, ac, bc, a, other, none = _GRAM_SCORES['qgm_3']
+        third = rest[0]
+        front = {s[:2] for s in full}
+        outer = {s[::2] for s in full}
+        back = {s[1:] for s in full}
+        for s in left:
+            total += (abc if s in full else ab if s[:2] in front else
+                      ac if s[::2] in outer else bc if s[1:] in back else
+                      a if s[0] in first else
+                      other if s[1] in second or s[2] in third else none)
+    return total / len(left)
+
+
+def _compute(sim, tok_key, raw_l, raw_r, null, strs_l, strs_r, toks, *, fast_grams=False):
     n = len(raw_l)
     out = np.full(n, np.nan)
     if tok_key is not None:
-        measure = _TOKEN_MEASURES[sim]
+        score = _TOKEN_MEASURES[sim].get_raw_score
+        if fast_grams and sim == 'monge_elkan' and tok_key in _GRAM_SCORES:
+            score = _gram_monge
         toks_l, toks_r = toks[tok_key]
         for i in range(n):
             if not null[i]:
-                out[i] = measure.get_raw_score(toks_l[i], toks_r[i])
+                out[i] = score(toks_l[i], toks_r[i])
         return out
     for i in range(n):
         if null[i]:
@@ -209,7 +250,7 @@ def _compute(sim, tok_key, raw_l, raw_r, null, strs_l, strs_r, toks):
 def build_zeroer_features(pairs, entities: pd.DataFrame, attributes,
                           dataset_limit: int | None = None,
                           drop_zero_variance: bool = True,
-                          n_jobs: int = 1) -> pd.DataFrame:
+                          n_jobs: int = 1, *, fast_grams: bool = False) -> pd.DataFrame:
     """
     pairs: (left_row, right_row) positional indices into ``entities``;
         right-table rows are offset by ``dataset_limit``.
@@ -223,6 +264,8 @@ def build_zeroer_features(pairs, entities: pd.DataFrame, attributes,
     n_jobs: joblib workers for the pair loop (-1 = all cores). Per-pair values
         are independent and type inference/constant-drop are computed globally,
         so the parallel result is identical to the serial one.
+    fast_grams: use exact positional lookups for Monge-Elkan on 2- and
+        3-grams. Original timing runs retain the library implementation.
     """
     if len(pairs) == 0:
         return pd.DataFrame()
@@ -232,7 +275,7 @@ def build_zeroer_features(pairs, entities: pd.DataFrame, attributes,
         parts = Parallel(n_jobs=n_jobs)(
             delayed(build_zeroer_features)(
                 [pairs[i] for i in chunk], entities, attributes,
-                dataset_limit, drop_zero_variance=False)
+                dataset_limit, drop_zero_variance=False, fast_grams=fast_grams)
             for chunk in chunks if len(chunk))
         fm = pd.concat(parts, ignore_index=True)
         if drop_zero_variance:
@@ -278,7 +321,7 @@ def build_zeroer_features(pairs, entities: pd.DataFrame, attributes,
                              [tok_u[i] for i in inv[ri]])
 
         data = {name: _compute(sim, tok_key, raw_l, raw_r, null,
-                               strs_l, strs_r, toks)
+                               strs_l, strs_r, toks, fast_grams=fast_grams)
                 for name, sim, tok_key in feats}
         blocks.append(pd.DataFrame(data))
 

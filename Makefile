@@ -6,7 +6,7 @@ DOCKER_PARAMETERS := \
 	-w /app \
 	-e PYTHON=python3
 
-.PHONY: init run_module reviewer-example download reproduce record-timings generalisation .require-module
+.PHONY: init run_module reviewer-example download reproduce record-timings generalisation generalisation-magellan .require-module
 
 init:
 	docker build -t "$(DOCKER_IMAGE)" "$(ROOT)"
@@ -31,6 +31,9 @@ data/generalisation-inputs/vectors:
 
 generalisation:
 	$(MAKE) --no-print-directory run_module module="bash scripts/generalisation.sh"
+
+generalisation-magellan:
+	$(MAKE) --no-print-directory run_module module="bash scripts/generalisation.sh --magellan-only"
 
 .require-module:
 ifndef module

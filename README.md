@@ -27,11 +27,13 @@ After `make init`, choose a run. Only embedding generation needs a GPU.
 | Experiment | Command | Inputs and output |
 | --- | --- | --- |
 | Original five pairs, all 20 encoders | `make download` then `make reproduce` | 975 inputs, 67.95 GB. See `results/runs/reports/report.json`. |
-| Four fixed matchers on both cohorts | `make generalisation` | About 30 GB of tables and embeddings. See `results/runs/generalisation/verification.json`. |
+| Four embedding matchers and Magellan + ZeroER | `make generalisation` | About 30 GB of downloads. See `results/runs/generalisation/verification.json`. |
+| Magellan + ZeroER alone, all ten pairs at k=10 | `make generalisation-magellan` | About 2.2 GB from Zenodo. See `results/runs/generalisation-magellan/comparison/`. |
 | Supplementary record timings | `make record-timings` | Recompute medians from the [timing evidence](verification/record-timings/). No downloads. |
 
 The [generalisation guide](verification/generalisation.md) covers disk
-requirements, reruns and verification of all 90 decisions across ten pairs.
+requirements, rerunning Magellan alone and verifying all 100 decisions
+across ten dataset pairs.
 
 For CPU matching outside Docker, install [requirements.txt](requirements.txt)
 and then run `python -m pip install --no-deps pyjedai==0.3.6`.

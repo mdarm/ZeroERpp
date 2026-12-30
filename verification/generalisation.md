@@ -25,11 +25,35 @@ after `make init`.
 See `results/runs/generalisation/verification.json` for the verdict.
 The `comparison/` subdirectory contains per-pair results in `per_dataset.csv`,
 macro averages in `comparison.csv` and convergence details in `summary.json`.
+The `Magellan` rows use the same ten candidates per query as the embedding
+matchers. Local CPU workers generate the features from the tables.
 For a second run with the same inputs, choose a fresh destination.
 
 ```bash
 make run_module module="bash scripts/generalisation.sh --output-dir results/runs/repeat"
 ```
+
+## Run only Magellan + ZeroER
+
+After `make init`, run the ten fits directly from the public Zenodo release.
+The command downloads the tables and KaLM record embeddings (about 2.2 GB),
+builds the top-ten lists and generates the features locally on CPU.
+
+```bash
+make generalisation-magellan
+```
+
+The command reuses verified local inputs. A standalone run restores the
+additional pairs' KaLM vectors under `data/generalisation-inputs/vectors-blocker/`.
+To reuse the two `candidates/` directories from a previous run and skip
+all vector downloads, use the following command instead.
+
+```bash
+make run_module module="bash scripts/generalisation.sh --magellan-only --candidates-from results/runs/generalisation"
+```
+
+Results go to `results/runs/generalisation-magellan/` by default. Pass
+`--workers N` to change the number of feature workers (default 4).
 
 ## Frozen protocol
 
@@ -47,10 +71,19 @@ make run_module module="bash scripts/generalisation.sh --output-dir results/runs
    the [embedding benchmark](https://arxiv.org/pdf/2304.12329#page=6).
    The primary depths for FZ, DA, DS, AB and AG were 1, 1, 6, 2 and 4.
    Refit those pairs at ten for a comparable baseline.
-4. Fit each encoder separately on each pair without retuning. Save predictions
-   before opening gold links for evaluation. The [reference counts](../results/reference/generalisation.csv)
-   include the four fitted rules, four same-encoder record cosine controls
-   and the KaLM control on each of ten pairs.
+4. Fit each embedding matcher separately on each pair without retuning.
+   The controls use four same-encoder record cosines and KaLM record cosine.
+5. Build [Magellan-style features](../data/features/strings.py) from the
+   shared fields. Use the original field preparation for the first five
+   pairs and the aligned table columns for the other five. Exclude IDs
+   and known leakage fields, fill missing comparisons with zero and remove
+   constant features. Fit [B-code](../exp/baselines.py) once per pair.
+   Rank by the last E-step posterior and assign greedily one-to-one
+   without a cutoff. Retain the last scores if the fit reaches 40 iterations.
+
+The replay saves predictions before evaluating against the gold links.
+The [reference counts](../results/reference/generalisation.csv) cover ten
+decisions per dataset, including the Magellan baseline.
 
 The five additional pairs follow [Table 2(a)](https://arxiv.org/pdf/2304.12329#page=5).
 The [source manifest](../data/generalisation-inputs.json) pins the pyJedAI revision,
@@ -69,9 +102,10 @@ search retrieved one additional true link on D10.
 The verifier checks the complete reference, including ordered candidate
 hashes. It also recognises
 the [documented Docker run](../results/reference/generalisation_docker.csv)
-when all 45 target decisions agree with that run and all 45 original
-decisions remain identical. It reports which run matched in `verification.json`.
-Pass `--require-kaggle` to require the Kaggle target results.
+when all 50 target decisions agree with that run and all 50 original
+decisions remain identical. Magellan-only runs check the ten corresponding
+rows. The verifier reports which run matched in `verification.json`.
+Pass `--require-reference` to require the primary candidate hashes and counts.
 
 ## Regenerate embeddings (optional)
 
